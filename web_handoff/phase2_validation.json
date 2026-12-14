@@ -1,0 +1,172 @@
+{
+  "version": "1.0.0-cleaned",
+  "results": [
+    {
+      "case_id": "F01",
+      "description": "Full dataset",
+      "filters": {},
+      "expected": {
+        "repository_count": 200210,
+        "owner_account_count": 10002,
+        "total_stars": 173352,
+        "total_forks": 50049,
+        "known_language_count": 134230,
+        "unknown_language_count": 65980,
+        "unique_known_languages": 217,
+        "known_language_pct": 67.04460316667499
+      },
+      "actual": {
+        "repository_count": 200210,
+        "owner_account_count": 10002,
+        "total_stars": 173352,
+        "total_forks": 50049,
+        "known_language_count": 134230,
+        "unknown_language_count": 65980,
+        "unique_known_languages": 217,
+        "known_language_pct": 67.04460316667499
+      },
+      "status": "PASS"
+    },
+    {
+      "case_id": "F02",
+      "description": "Top observed language",
+      "filters": {
+        "language": "JavaScript"
+      },
+      "expected": {
+        "repository_count": 25129,
+        "owner_account_count": 4801,
+        "total_stars": 19400,
+        "total_forks": 5043,
+        "known_language_count": 25129,
+        "unknown_language_count": 0,
+        "unique_known_languages": 1,
+        "known_language_pct": 100
+      },
+      "actual": {
+        "repository_count": 25129,
+        "owner_account_count": 4801,
+        "total_stars": 19400,
+        "total_forks": 5043,
+        "known_language_count": 25129,
+        "unknown_language_count": 0,
+        "unique_known_languages": 1,
+        "known_language_pct": 100
+      },
+      "status": "PASS"
+    },
+    {
+      "case_id": "F03",
+      "description": "Unknown language",
+      "filters": {
+        "language": "Unknown"
+      },
+      "expected": {
+        "repository_count": 65980,
+        "owner_account_count": 8662,
+        "total_stars": 23631,
+        "total_forks": 7062,
+        "known_language_count": 0,
+        "unknown_language_count": 65980,
+        "unique_known_languages": 0,
+        "known_language_pct": 0
+      },
+      "actual": {
+        "repository_count": 65980,
+        "owner_account_count": 8662,
+        "total_stars": 23631,
+        "total_forks": 7062,
+        "known_language_count": 0,
+        "unknown_language_count": 65980,
+        "unique_known_languages": 0,
+        "known_language_pct": 0
+      },
+      "status": "PASS"
+    },
+    {
+      "case_id": "F04",
+      "description": "Fork repositories",
+      "filters": {
+        "repository_type": "Fork"
+      },
+      "expected": {
+        "repository_count": 76287,
+        "owner_account_count": 7060,
+        "total_stars": 8535,
+        "total_forks": 2651,
+        "known_language_count": 34164,
+        "unknown_language_count": 42123,
+        "unique_known_languages": 165,
+        "known_language_pct": 44.7835148845806
+      },
+      "actual": {
+        "repository_count": 76287,
+        "owner_account_count": 7060,
+        "total_stars": 8535,
+        "total_forks": 2651,
+        "known_language_count": 34164,
+        "unknown_language_count": 42123,
+        "unique_known_languages": 165,
+        "known_language_pct": 44.7835148845806
+      },
+      "status": "PASS"
+    },
+    {
+      "case_id": "F05",
+      "description": "Latest creation year and non-fork",
+      "filters": {
+        "created_year": 2024,
+        "repository_type": "Non-fork"
+      },
+      "expected": {
+        "repository_count": 9893,
+        "owner_account_count": 2967,
+        "total_stars": 5974,
+        "total_forks": 1181,
+        "known_language_count": 8030,
+        "unknown_language_count": 1863,
+        "unique_known_languages": 79,
+        "known_language_pct": 81.1685029819064
+      },
+      "actual": {
+        "repository_count": 9893,
+        "owner_account_count": 2967,
+        "total_stars": 5974,
+        "total_forks": 1181,
+        "known_language_count": 8030,
+        "unknown_language_count": 1863,
+        "unique_known_languages": 79,
+        "known_language_pct": 81.1685029819064
+      },
+      "status": "PASS"
+    },
+    {
+      "case_id": "F06",
+      "description": "Empty result",
+      "filters": {
+        "created_year": 2008
+      },
+      "expected": {
+        "repository_count": 0,
+        "owner_account_count": 0,
+        "total_stars": 0,
+        "total_forks": 0,
+        "known_language_count": 0,
+        "unknown_language_count": 0,
+        "unique_known_languages": 0,
+        "known_language_pct": null
+      },
+      "actual": {
+        "repository_count": 0,
+        "owner_account_count": 0,
+        "total_stars": 0,
+        "total_forks": 0,
+        "known_language_count": 0,
+        "unknown_language_count": 0,
+        "unique_known_languages": 0,
+        "known_language_pct": null
+      },
+      "status": "PASS"
+    }
+  ]
+}

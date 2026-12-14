@@ -1,0 +1,9 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env*
+.rules.txt
+phase1_profiling/
+*.log
+
+phase2_cleaning/
