@@ -8,7 +8,7 @@ import {usePathname,useRouter,useSearchParams} from "next/navigation"
 import {PieChart,Pie,Tooltip} from "recharts"
 import {LayoutDashboard,CodeXml,Activity,Users,ShieldCheck,Lightbulb,BookOpen,HelpCircle,Menu,GitFork,Star,FolderGit2,ArrowUpRight,Search,ChartNoAxesCombined,PanelLeft,Info,SlidersHorizontal,RotateCcw,ChartPie,CalendarDays} from "lucide-react"
 import {filterView,type FilterIndex} from "./filter-view"
-import {ActivityReport,Concentration,Findings,LiveStory} from "./findings"
+import {ActivityReport,Concentration,Findings,LiveStory,Story} from "./findings"
 import type {Data,Analysis} from "./clean"
 const names=["ภาพรวม","ภาษาในโครงการ","กิจกรรมบัญชี","กลุ่มบัญชี","คุณภาพข้อมูล","ข้อค้นพบ","วิธีวิเคราะห์","คู่มือการใช้งาน"]
 const icons=[LayoutDashboard,CodeXml,Activity,Users,ShieldCheck,Lightbulb,BookOpen,HelpCircle]
@@ -182,7 +182,20 @@ export default function Dashboard({analysis,data,baseline,filters,summary,sessio
  </>}
  {i===4&&<article><h2>ผลการทำความสะอาดทั้งชุด</h2><table><tbody>{[["แถวดิบ",a.raw_shape[0]],["แถวที่นำออก",a.rows_removed_total],...(analysis?[["↳ ซ้ำทุกฟิลด์",analysis.removed[0]],["↳ คีย์ใช้ไม่ได้",analysis.removed[1]],["↳ คีย์ซ้ำส่วนเกิน",analysis.removed[2]]]:[]),["Repository หลังทำความสะอาด",d.repos],["คีย์ Repository ซ้ำ",a.duplicate_repository_ids],["ไม่ระบุภาษา",a.missing_language_count],["วันที่ต้องตรวจสอบ",a.date_consistency_flagged_rows],["ติดธง IQR",a.numeric_iqr_flagged_rows]].map(([k,v])=><tr key={k}><td>{k}</td><td>{fmt(Number(v))}</td></tr>)}</tbody></table><p>คงค่าที่ผิดสังเกตและติดธงไว้ การติดธงเพียงอย่างเดียวไม่ได้บ่งชี้ว่าข้อมูลผิด</p></article>}
  {i===5&&analysis&&<Findings analysis={analysis}/>}
- {i===5&&!analysis&&<><article><h2>กลุ่ม 51+ มี Repository {pct(d.groups[4].repos,d.repos)} ของทั้งชุด</h2><p>กลุ่มนี้คิดเป็น {pct(d.groups[4].value,d.owners)} ของบัญชี จึงควรอ่านมัธยฐานคู่กับค่าเฉลี่ย</p><p>cleaned_data.csv · สถิติพรรณนา ข้อมูลเบื้องต้น</p></article><article><h2>ไม่ระบุภาษา {pct(d.missing,d.repos)}</h2><p>อันดับครอบคลุมเฉพาะรายการที่ทราบภาษา · cleaned_data.csv</p></article>{limits}</>}
+ {i===5&&!analysis&&<>
+   <Story title="บัญชีที่มีตั้งแต่ 51 คลังขึ้นไป" scope="ข้อมูลทั้งชุด"
+     result={`กลุ่มนี้คิดเป็น ${pct(d.groups[4].value,d.owners)} ของบัญชี และมี ${pct(d.groups[4].repos,d.repos)} ของคลังทั้งหมด`}
+     parts={[`มี ${fmt(d.groups[4].value)} บัญชี รวม ${fmt(d.groups[4].repos)} คลัง`,
+       "บัญชีที่มีคลังจำนวนมากมีน้ำหนักสูงเมื่อเรานับทีละคลัง",
+       "ดูสัดส่วนบัญชีเทียบกับสัดส่วนคลังในหน้ากลุ่มบัญชี แล้วอ่านมัธยฐานคู่กับค่าเฉลี่ย"]}
+     source="cleaned_data.csv · สถิติพรรณนา"/>
+   <Story title="ความครบถ้วนของข้อมูลภาษา" scope="ข้อมูลทั้งชุด"
+     result={`ไม่ระบุภาษา ${fmt(d.missing)} จาก ${fmt(d.repos)} คลัง (${pct(d.missing,d.repos)})`}
+     parts={[`จัดอันดับภาษาได้จาก ${fmt(d.repos-d.missing)} คลังที่ระบุภาษา`,
+       "อันดับภาษาอาจเปลี่ยนได้หากทราบภาษาของคลังที่เหลือ",
+       "ตรวจสัดส่วนคลังที่ระบุภาษาของแต่ละปีก่อนเปรียบเทียบอันดับข้ามปี"]}
+     source="cleaned_data.csv · อันดับภาษาไม่รวมคลังที่ไม่ระบุภาษา"/>
+   {limits}</>}
  {i===6&&<><article><h2>2_Egypt_Developers_GitHub.csv</h2><p>{summary?"ใช้ผลรวมที่ตรวจสอบก่อนส่งออกและตรวจ SHA-256 ของไฟล์สรุป":"ตรวจ SHA-256 กับ meta/manifest.json และเทียบยอดกับ baseline_kpi.json"} · ยังไม่ทราบวันเก็บข้อมูลที่ยืนยันแล้ว</p><p>{analysis?"repository_filter_data.csv":"cleaned_data.csv"} มีหนึ่งแถวต่อ Repository กรองแถวก่อนนับบัญชีเจ้าของไม่ซ้ำและรวม Stars กับ Forks แยกกัน บัญชีอาจเป็นองค์กร</p><p>ความครบถ้วนของภาษา = จำนวน Repository ที่ทราบภาษา ÷ จำนวนหลังกรอง โดยแยก Unknown ออกจากอันดับ</p><p>กลุ่มบัญชีอิงจำนวน Repository ในชุดเต็มเสมอ ปีอ้างอิงวันที่สร้าง UTC ดาวเป็นยอด ณ เวลาที่สังเกต ไม่ใช่ดาวที่ได้รับในปีนั้น</p></article>{limits}</>}
  {i===7&&<article><h2>วิธีใช้งาน</h2><p>1. {summary?"เลือกภาษา ปีสร้าง และประเภทพร้อมกันได้ ส่วนกลุ่มบัญชีและสถานะเก็บถาวรใช้แยกทีละตัว แล้วกดกรองข้อมูล":"กดตัวกรองเพิ่มเติมเพื่อดูทุกเงื่อนไข เลือกภาษา ปีสร้าง ประเภท กลุ่มบัญชี สถานะเก็บถาวร หรือช่วงดาวรวมค่าขอบ แล้วกดกรองข้อมูล"}</p><p>2. สี่หน้าแรกใช้ตัวกรองร่วมกัน เลือกล้างทั้งหมดเพื่อคืนค่า หน้าอื่นอ้างอิงชุดเต็ม</p><p>3. ในหน้าภาษา ค้นหาและเรียงเฉพาะตาราง หรือเลือก Unknown ในแถบกรองเพื่อดูยอดที่ขาดภาษา</p><p>4. สลับกราฟกลุ่มระหว่างบัญชีกับคลังโค้ด Stars คือยอดติดดาว Forks คือยอดแยกสำเนา</p>{analysis&&<><p>5. เลือกภาษาเพิ่มได้หลายรายการ ระบบรวมคลังที่ใช้ภาษาใดภาษาหนึ่ง แล้วจำกัดตามปีและเงื่อนไขอื่นร่วมกัน กด × เพื่อนำชื่อออกก่อนกดกรองอีกครั้ง</p><p>6. อ่าน What, So What และ Now What ใต้ข้อมูล ดูสิ่งที่พบ ความหมาย และข้อเสนอแนะ ป้ายข้อมูลทั้งชุดหมายถึงตัวกรองไม่มีผลต่อข้อค้นพบนั้น</p></>}</article>}
  <footer>ภาพรวม GitHub · Phase {analysis?4:2} · ใช้ภายในทีม<a onClick={navigate} href={"/methodology"+suffix}>ที่มาและวิธีคำนวณ</a></footer></main></section></div>

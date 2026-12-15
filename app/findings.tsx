@@ -7,7 +7,7 @@ const steps=[
  ["What","พบอะไร",Eye],["So What","สำคัญอย่างไร",Lightbulb],["Now What","ทำอะไรต่อ",ArrowRight]
 ] as const
 
-function Story({title,parts,source,scope,result}:{result:string,title:string,parts:string[],source:string,scope:string}){
+export function Story({title,parts,source,scope,result}:{result:string,title:string,parts:string[],source:string,scope:string}){
  return <article className="story">
    <div className="row"><h2>{title}</h2><span className="scope">{scope}</span></div>
    <p className="finding-result">{result}</p>
