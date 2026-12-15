@@ -62,7 +62,7 @@ em{background:#dcf8f0;color:#076956}em:before{color:#087e75}
 .expand{background:white;color:#284976;font-size:13px}
 .expand b{background:#2357db;color:white;border-radius:20px;padding:0 7px}
 .expand[aria-expanded=true]{background:#e6efff;border-color:#96b5fb}
-.filters{display:grid;grid-template-columns:1.4fr 1fr 1fr auto auto;gap:14px;align-items:end;background:white;padding:15px 18px;border-radius:14px;border:1px solid #e1e7f0}
+.filters{display:grid;grid-template-columns:1.4fr 1fr 1fr auto auto auto;gap:14px;align-items:end;background:white;padding:15px 18px;border-radius:14px;border:1px solid #e1e7f0}
 .filters label{display:grid;gap:4px;padding:0;border:0;min-width:0;font-size:12px;font-weight:600;color:#425572}
 .filters:not(.expanded) label:nth-of-type(n+4){display:none}
 .filters.expanded label:nth-of-type(4){grid-column:4/-1}
@@ -130,4 +130,94 @@ td .language-name{min-width:118px}
  .language-name{gap:5px}
  .language-name img,.language-short{width:16px;height:16px}
 }
+
+/* Dashboard navigation */
+.shell{--ink:#10234a;--blue:#245ce3;color:var(--ink);background:#f4f7fc;min-height:100dvh}
+.shell aside{background:white;border-right:1px solid #dfe6f2;color:#425673;padding:0 14px}
+.shell .brand{color:#132a58;letter-spacing:-.8px;height:74px}
+.shell .brand svg{box-shadow:0 4px 10px #245be630}
+.shell small{letter-spacing:0;font-weight:600;font-size:12px;color:#647691;margin:24px 14px 10px}
+.shell aside a{font-weight:500;gap:13px;border-radius:11px}
+.shell aside a:hover{background:#eff5ff;color:#134bbd}
+.shell aside a[aria-current]{background:#e6efff;color:#164fcc;font-weight:600}
+.shell aside a[aria-current]:after{content:"";margin-left:auto;background:#2963ec;width:6px;height:6px;border-radius:50%}
+.shell .sidefoot{border-color:#e1e8f3;font-size:13px;font-weight:600;padding:20px 12px}
+.sidefoot p{margin:0;font-size:12px;font-weight:400}
+.sidefoot svg{color:#2862de}
+.shell header{height:62px;font-weight:600;gap:15px}
+.crumb{display:flex;align-items:center;gap:14px}
+.shell header>button{padding:6px;border-radius:8px;color:#476183;background:#f2f5fb}
+.shell em{font:600 12px "Noto Sans Thai";padding:5px 12px}
+.shell header form{border-left:1px solid #dfe6f2;padding-left:10px}
+.shell main{padding-top:22px;gap:18px}
+.shell article,.shell .filters{box-shadow:0 3px 9px #1b448006;border-color:#dee6f2;border-radius:17px}
+.screen-0 .heading{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(115deg,#10265d 8%,#154bb6 78%,#2765dc);border-radius:18px;color:white;padding:22px 28px}
+.screen-0 .heading p{color:#d8e9ff;margin:0}
+.kicker{font-size:10px;letter-spacing:2px;color:#83f4e4;font-weight:600}
+.screen-0 h1{margin:6px 0 1px;font-size:clamp(24px,2.25vw,35px)}
+.horizon{position:absolute;right:0;bottom:0;width:min(52%,520px);z-index:-1}
+.filters .expand{background:#f0f5ff;color:#2154bd;padding:0 14px}
+.filters .expand:hover,.filters .expand[aria-expanded=true]{background:#dde9ff}
+.filters .expand b{background:#245ce3}
+.filters label{font-size:13px}
+.filters select,.filters input{background:white}
+.shell .filters button,.shell .filters select,.shell .filters input{height:40px;border-radius:10px}
+.shell .filters button[type=submit]{box-shadow:0 3px 6px #2357c321}
+.shell .stats article{position:relative;overflow:hidden}
+.shell .stats strong{font-size:clamp(24px,2vw,32px);margin-top:10px;line-height:1.28}
+.shell .stats p{margin-top:5px}
+.shell .stats svg{flex:none}
+.shell article h2{display:flex;align-items:center;gap:9px;letter-spacing:-.2px;overflow-wrap:anywhere}
+.shell article h2 svg{width:20px;color:#275ce1}
+.shell .charts{gap:18px;grid-template-columns:minmax(0,1.52fr) minmax(320px,1fr)}
+.switcher{display:flex;background:#edf2fa;padding:3px;border-radius:10px}
+.switcher button{border:0;font-weight:600;background:transparent;color:#536785;font-size:12px;padding:4px 12px}
+.switcher button[aria-pressed=true]{color:#174fbf;background:white;box-shadow:0 1px 4px #1d37651c}
+.ranking .bars{gap:13px;margin-top:20px}
+.ranking .bars b{background:#5886f6}
+.ranking .bars>div:first-child b{background:#174ac8}
+.ranking .bars>div:before{text-align:center}
+.ranking .bars>div:hover b{background:#133ea8}
+.ranking a{margin-top:18px;background:none;padding:0;font-weight:600}
+.ranking a:hover{text-decoration:underline}
+.coverage{display:flex;flex-direction:column}
+.coverage .donut{flex:1}
+.coverage .donut strong{font-size:28px;letter-spacing:-1px}
+.coverage .legend{padding:14px 0;font-variant-numeric:tabular-nums}
+.shell .note{background:#e9f1ff;border:1px solid #d8e6ff}
+.shell td,.shell th{padding:14px 10px}
+.shell article>p+p{line-height:1.9;font-size:14px}
+.screen-5 article{border-left:4px solid #326aff}
+.screen-5 article:nth-of-type(2){border-color:#0d9488}
+.screen-6 article p,.screen-7 article p{font-size:15px;line-height:1.95}
+@media(max-width:1150px){
+ .shell .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .shell .filters.expanded label:nth-of-type(4){grid-column:auto}
+ .shell .charts{grid-template-columns:minmax(0,1fr)}
+ .horizon{width:42%}
+}
+@media(max-width:900px){.horizon{width:32%}.screen-0 .heading p{max-width:65%}}
+@media(max-width:767px){
+ .shell header{height:54px;padding:0 12px;gap:9px;font-size:13px}
+ .shell header em{font-size:10px;padding:4px 8px}
+ .shell header form{padding:0;border:none}
+ .crumb{display:none}
+ .shell main{padding-top:14px;gap:12px}
+ .screen-0 .heading{padding:18px 15px;min-height:130px}
+ .screen-0 h1{font-size:21px}
+ .screen-0 .heading p{font-size:12px;max-width:57%}
+ .horizon{width:48%}
+ .kicker{font-size:9px}
+ .shell .filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .shell .filters label:first-child{grid-column:1/-1}
+ .shell .filters .expand{grid-column:1/-1}
+ .shell .filters button,.shell .filters a{font-size:13px}
+ .shell .stats strong{font-size:23px}
+ .shell .charts{gap:12px}
+ .shell article h2{font-size:16px}
+ .shell td,.shell th{padding:12px 6px}
+ .switcher button{padding:5px 9px}
+ .shell .ranking .bars{gap:12px}
+}
+@media(max-width:370px){.horizon{display:none}.screen-0 .heading p{max-width:100%}}
 

@@ -2,7 +2,7 @@
 import Image from "next/image"
 import languageIcons from "./language-icons.json"
 import {logout} from "./actions"
-import {LogOut} from "lucide-react"
+import {LogOut,Database,ChevronRight,ChartBar,ChartPie as PieIcon} from "lucide-react"
 import {useEffect,useState,useTransition} from "react"
 import {usePathname,useRouter,useSearchParams} from "next/navigation"
 import {PieChart,Pie,Tooltip} from "recharts"
@@ -110,7 +110,9 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
    const pair=key==="created_year"||key==="repository_type"
    select(pair?{created_year:selected.created_year||"",repository_type:selected.repository_type||"",[key]:value}:{[key]:value})
  }
- const stats=[["Repositories",fmt(d.repos),"คลังโค้ดไม่ซ้ำ",FolderGit2],["บัญชีเจ้าของ",fmt(d.owners),"นับบัญชีไม่ซ้ำ",Users],["Stars",fmt(d.stars),"ยอดติดดาวรวม",Star],["Forks",fmt(d.forks),"ยอดแยกสำเนารวม",GitFork],["หมวดภาษา",fmt(d.languages.length),"ไม่รวม Unknown",CodeXml],["ระบุภาษาได้",pct(d.known,d.repos),fmt(d.known)+" Repo",ChartPie]] as const
+ const [byOwner,rankByOwner]=useState(false)
+ const leaders=byOwner?[...d.languages].sort((a,b)=>b.owners-a.owners):d.languages
+ const stats=[["Repositories",fmt(d.repos),"คลังโค้ดไม่ซ้ำ",FolderGit2],["บัญชีเจ้าของ",fmt(d.owners),"เจ้าของคลังไม่ซ้ำ",Users],["Stars",fmt(d.stars),"ยอดติดดาวรวม",Star],["Forks",fmt(d.forks),"ยอดแยกสำเนารวม",GitFork],["หมวดภาษา",fmt(d.languages.length),"ไม่รวม Unknown",CodeXml],["ระบุภาษาได้",pct(d.known,d.repos),fmt(d.known)+" Repo",ChartPie]] as const
  const suffix=query?"?"+query:""
  const a=d.audit
  const selects:[string,string,string[]][]=[["language","ภาษา",d.options],["created_year","ปีสร้าง",d.years],["repository_type","ประเภท",["Fork","Non-fork"]],["account_segment","กลุ่มบัญชีเดิม",d.segments],["archived","เก็บถาวร",["True","False"]]]
@@ -118,20 +120,54 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
  const yearly=<article className="year"><h2><CalendarDays size={18}/> Repository ตามปีที่สร้าง</h2><p>จำนวนคลังโค้ดตามปีสร้าง UTC · ปีแรกและปีสุดท้ายอาจไม่ครบปี</p>
  <div className="year-scroll"><div className="year-bars">{d.yearly.map(y=><div key={y.name} title={y.name+" · "+fmt(y.value)+" Repo"}>
  <strong>{fmt(y.value)}</strong><i style={{height:Math.max(2,y.value/peak*140)}}/><span>{y.name}</span></div>)}</div></div></article>
- const pie=[{name:"มีค่าภาษา",value:d.known,fill:"#2962ed"},{name:"ไม่มีค่า",value:d.missing,fill:"#16b8a6"}]
+ const pie=[{name:"ระบุภาษาได้",value:d.known,fill:"#2962ed"},{name:"ไม่ระบุภาษา",value:d.missing,fill:"#16b8a6"}]
  const group=<article className="segments"><div className="row"><h2>การแบ่งกลุ่มตามจำนวน Repository</h2><select aria-label="หน่วยของกราฟ" value={Number(metric)} onChange={e=>change(e.target.value==="1")}><option value="0">จำนวนบัญชี</option><option value="1">จำนวน Repo</option></select></div><p>กลุ่มคงที่ตามจำนวน Repository ต่อบัญชีในชุดเต็ม · ยอดคำนวณหลังกรอง</p><Bars rows={d.groups.map(g=>({name:g.name,value:metric?g.repos:g.value}))} unit={metric?"Repo":"บัญชี"}/></article>
- const ranking=<article className="ranking"><div className="row"><h2>ภาษาที่พบมากที่สุด 10 อันดับ</h2>{!i&&<a onClick={navigate} href={"/languages"+suffix}>ดูทั้งหมด <ArrowUpRight size={16}/></a>}</div><p>จำนวน Repository หลังกรอง · ไม่รวม Unknown</p><Bars language rows={d.languages.slice(0,10)} unit="Repo"/>{!d.languages.length&&<p>ไม่มี Repository ที่ระบุภาษา</p>}</article>
- const coverage=<article><h2>การระบุภาษา</h2><p>สัดส่วนจาก Repository หลังกรอง</p><div className="donut"><PieChart width={216} height={216}><Pie data={pie} dataKey="value" innerRadius={75} outerRadius={97} cornerRadius={5} paddingAngle={d.known&&d.missing?2:0} startAngle={90} endAngle={-270} isAnimationActive={false}/><Tooltip/></PieChart><div><strong>{pct(d.known,d.repos)}</strong><p>มีค่าภาษา</p></div></div>{pie.map(x=><div className="legend" key={x.name}><i style={{background:x.fill}}/>{x.name}<strong>{fmt(x.value)}</strong>{pct(x.value,d.repos)}</div>)}</article>
+ const ranking=<article className="ranking">
+  <div className="row"><h2><ChartBar/>ภาษายอดนิยม</h2>
+   <div className="switcher" role="group" aria-label="จัดอันดับตาม">
+    <button aria-pressed={!byOwner} onClick={()=>rankByOwner(false)}>Repo</button>
+    <button aria-pressed={byOwner} onClick={()=>rankByOwner(true)}>บัญชี</button>
+   </div>
+  </div>
+  <p>10 อันดับแรกตามจำนวน{byOwner?"บัญชีเจ้าของ":" Repository"} · ไม่รวม Unknown</p>
+  <Bars language rows={leaders.slice(0,10).map(r=>({name:r.name,value:byOwner?r.owners:r.value}))} unit={byOwner?"บัญชี":"Repo"}/>
+  {!d.languages.length&&<p>ไม่มี Repository ที่ระบุภาษา</p>}
+  {!i&&<a onClick={navigate} href={"/languages"+suffix}>ดูตารางภาษาทั้งหมด <ArrowUpRight size={16}/></a>}
+ </article>
+ const coverage=<article className="coverage"><h2><PieIcon/>ความครบถ้วนของภาษา</h2><p>จาก {fmt(d.repos)} Repository ที่เลือก</p><div className="donut"><PieChart width={242} height={242}><Pie data={pie} dataKey="value" innerRadius={80} outerRadius={111} cornerRadius={5} paddingAngle={d.known&&d.missing?2:0} startAngle={90} endAngle={-270} isAnimationActive={false}/><Tooltip/></PieChart><div><strong>{pct(d.known,d.repos)}</strong><p>ระบุภาษาได้</p></div></div>{pie.map(x=><div className="legend" key={x.name}><i style={{background:x.fill}}/>{x.name}<strong>{fmt(x.value)}</strong>{pct(x.value,d.repos)}</div>)}</article>
  const limits=<div className="note"><Info size={18}/>ชุดข้อมูลนี้ไม่มีข้อมูลผู้ติดตามและตำแหน่งที่ตั้งของบัญชี</div>
  return <div className={toggle?"shell toggle":"shell"}>
- <aside><div className="brand"><ChartNoAxesCombined/>GitScope</div><small>ANALYTICS</small>{names.map((name,j)=>{const Icon=icons[j];return <div key={name}>{j===6&&<small>RESOURCES</small>}<a onClick={navigate} aria-current={i===j?"page":undefined} href={"/"+paths[j]+suffix} ><Icon size={19}/>{name}</a></div>})}<div className="sidefoot"><GitFork size={17}/> Data Cleaning · Phase 2</div></aside>
+ <aside><div className="brand"><ChartNoAxesCombined/>GitScope</div><small>การวิเคราะห์</small>{names.map((name,j)=>{const Icon=icons[j];return <div key={name}>{j===6&&<small>ข้อมูลอ้างอิง</small>}<a onClick={navigate} aria-current={i===j?"page":undefined} href={"/"+paths[j]+suffix} ><Icon size={19}/>{name}</a></div>})}<div className="sidefoot"><Database size={18}/><div>ข้อมูลระยะที่ 2<p>{d.version}</p></div></div></aside>
  {toggle&&<button className="veil" aria-label="ปิดเมนู" onClick={()=>set(false)}/>}
- <section><header><button aria-label="สลับเมนู" onClick={()=>set(!toggle)}><PanelLeft className="hidden md:block" size={20}/><Menu className="md:hidden" size={20}/></button>Egypt GitHub <span> / </span>{names[i]}<em>CLEANED</em><form action={logout}><button className="logout" aria-label="ออกจากระบบ"><LogOut size={17}/><span>ออกจากระบบ</span></button></form></header>
- <main><div className="heading"><div><h1>{i?names[i]:"ภาพรวม GitHub ในอียิปต์"}</h1><p>{i<4?summary?"ข้อมูลสรุปตามตัวกรอง":"ข้อมูลตามตัวกรอง":"ข้อมูลอ้างอิงทั้งชุด"} · เวอร์ชัน {d.version}</p></div>{i<4&&<button className="expand" aria-expanded={more} onClick={()=>showMore(!more)}><SlidersHorizontal size={16}/>{more?"ย่อตัวกรอง":"ตัวกรองเพิ่มเติม"}{Object.keys(f).length>0&&<b>{Object.keys(f).length}</b>}</button>}</div>
+ <section><header><button aria-label="สลับเมนู" onClick={()=>set(!toggle)}><PanelLeft className="hidden md:block" size={20}/><Menu className="md:hidden" size={20}/></button><span className="crumb">GitScope <ChevronRight size={14}/></span>{names[i]}<em>ผ่านการทำความสะอาดแล้ว</em><form action={logout}><button className="logout" aria-label="ออกจากระบบ"><LogOut size={17}/><span>ออกจากระบบ</span></button></form></header>
+ <main className={"screen-"+i}>
+ <div className="heading">
+  <div>
+   {!i&&<div className="kicker">EGYPT · GITHUB ANALYTICS</div>}
+   <h1>{i?names[i]:"ภาพรวม GitHub ในอียิปต์"}</h1>
+   <p>{i<4?(summary?"เลือกกรองทีละเงื่อนไข หรือใช้ปีสร้างร่วมกับประเภท":"สำรวจคลังโค้ด ภาษา และกิจกรรมของบัญชีเจ้าของ"):"ข้อมูลอ้างอิงทั้งชุด · "+d.version}</p>
+  </div>
+  {!i&&<svg aria-hidden="true" className="horizon" viewBox="0 0 520 144">
+   <defs>
+    <linearGradient id="ridge" x2="0" y2="1"><stop stopColor="#7edbff"/><stop offset="1" stopColor="#2e64e8"/></linearGradient>
+    <pattern id="gridline" width="20" height="14" patternUnits="userSpaceOnUse"><path d="M0 0H20L10 14Z" fill="none" stroke="#c6edff" strokeOpacity=".33"/></pattern>
+   </defs>
+   <circle cx="370" cy="78" r="55" fill="#64e5d8"/><circle cx="370" cy="78" r="64" stroke="#b3fff5" fill="none" opacity=".35"/>
+   {[[413,61,107],[240,20,156],[118,84,85]].map(([x,y,w])=><g key={x}>
+    <path d={`M${x} ${y}L${x-w} 144h${2*w}Z`} fill="url(#ridge)"/>
+    <path d={`M${x} ${y}L${x+17} 144H${x+w}Z`} fill="#143e9b"/>
+    <path d={`M${x} ${y}L${x-w} 144h${2*w}Z`} fill="url(#gridline)" stroke="#8bc9ff" strokeWidth=".7"/>
+   </g>)}
+   <path d="M0 144Q95 115 217 136T520 109V144" fill="#13357c"/>
+   <path d="M5 109H74L130 53H207L240 20H282L356 94H445L520 19" fill="none" stroke="#8dfff0" strokeWidth="1.7"/>
+   {[[74,109],[130,53],[240,20],[356,94],[445,94]].map(([x,y])=><circle key={x} cx={x} cy={y} r="4.5" fill="white" stroke="#46d8cd" strokeWidth="2"/>)}
+  </svg>}
+ </div>
  {i<4&&<><form onSubmit={submit} aria-busy={pending} key={i} className={more?"filters expanded":"filters"} method="get">
- {summary&&<p style={{gridColumn:"1/-1"}}>โหมดข้อมูลสรุป · เลือกได้ทีละเงื่อนไข ยกเว้นปีและประเภทที่เลือกคู่กันได้ การเลือกเงื่อนไขอื่นจะแทนที่ค่าเดิม</p>}
+
  {selects.map(([key,title,options])=><label key={key}>{title}<select name={key} {...(summary?{value:selected[key]||"",onChange:(e:React.ChangeEvent<HTMLSelectElement>)=>update(key,e.target.value)}:{defaultValue:f[key]||""})}><option value="">ทั้งหมด</option>{options.map(o=><option key={o} value={o}>{o==="True"?"ใช่":o==="False"?"ไม่ใช่":o}</option>)}</select></label>)}
  {!summary&&["min","max"].map((k,j)=><label key={k}>{j?"ดาวสูงสุด":"ดาวต่ำสุด"}<input type="number" min="0" name={k} defaultValue={f[k]} placeholder={j?"ไม่จำกัด":"0"}/></label>)}
+ <button type="button" aria-label="ตัวกรองเพิ่มเติม" className="expand" aria-expanded={more} onClick={()=>showMore(!more)}><SlidersHorizontal size={16}/>{more?"ย่อ":"เพิ่มเติม"}{Object.keys(f).length>0&&<b>{Object.keys(f).length}</b>}</button>
  <button disabled={pending} type="submit"><Search size={16}/>{pending?"กำลังกรอง…":"กรองข้อมูล"}</button><a onClick={clear} href={"/"+paths[i]}><RotateCcw size={15}/>ล้างทั้งหมด</a></form>
  {(i>0||!d.repos)&&<div className="row"><strong role="status">พบ {fmt(d.repos)} Repository · {fmt(d.owners)} บัญชี</strong><span>Unknown {fmt(d.missing)} Repo</span></div>}</>}
  {i<4&&!d.repos?<article>ไม่พบข้อมูลตามเงื่อนไข ลองเปลี่ยนตัวกรองหรือกดล้างทั้งหมด</article>:<>
