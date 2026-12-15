@@ -1,4 +1,6 @@
 "use client"
+import Image from "next/image"
+import languageIcons from "./language-icons.json"
 import {logout} from "./actions"
 import {LogOut} from "lucide-react"
 import {useEffect,useState} from "react"
@@ -11,9 +13,16 @@ const icons=[LayoutDashboard,CodeXml,Activity,Users,ShieldCheck,Lightbulb,BookOp
 const paths=["","languages","activity","segmentation","data-quality","insights","methodology","user-guide"]
 const fmt=(n:number)=>n.toLocaleString("en-US")
 const pct=(n:number,d:number)=>!d?"—":(100*n/d).toFixed(2)+"%"
-function Bars({rows,unit}:{rows:{name:string,value:number}[],unit:string}){
+function LanguageName({name}:{name:string}){
+ const slug=(languageIcons as Record<string,string>)[name]
+ return <span className="language-name">
+  {slug?<Image unoptimized src={"/languages/"+slug+".svg"} alt="" width={19} height={19}/>:<span className="language-short" aria-hidden="true">{name.slice(0,2).toUpperCase()}</span>}
+  <span>{name}</span>
+ </span>
+}
+function Bars({rows,unit,language=false}:{language?:boolean,rows:{name:string,value:number}[],unit:string}){
  const max=Math.max(1,...rows.map(r=>r.value))
- return <div className="bars">{rows.map(r=><div key={r.name} title={r.name+" · "+fmt(r.value)+" "+unit}><span>{r.name}</span><i><b style={{width:r.value/max*100+"%"}}/></i><strong>{fmt(r.value)}</strong></div>)}</div>
+ return <div className="bars">{rows.map(r=><div key={r.name} title={r.name+" · "+fmt(r.value)+" "+unit}>{language?<LanguageName name={r.name}/>:<span>{r.name}</span>}<i><b style={{width:r.value/max*100+"%"}}/></i><strong>{fmt(r.value)}</strong></div>)}</div>
 }
 function Languages({data:d}:{data:Data}){
  const [q,query]=useState(""), [sort,order]=useState("desc"), [page,go]=useState(0)
@@ -23,7 +32,7 @@ function Languages({data:d}:{data:Data}){
  <select aria-label="เรียงลำดับ" value={sort} onChange={e=>{order(e.target.value);go(0)}}><option value="desc">จำนวนมากไปน้อย</option><option value="asc">จำนวนน้อยไปมาก</option><option value="az">ชื่อ A–Z</option></select>
  <button onClick={()=>{query("");order("desc");go(0)}}>ล้างตัวกรอง</button></div>
  <p role="status">{rows.length?rows.length+" รายการ":"ไม่พบข้อมูล ลองเปลี่ยนคำค้นหา"}</p>
- <div className="overflow-x-auto"><table><thead><tr><th>ชื่อ</th><th>Repo</th><th>บัญชี</th><th>Stars</th><th>Forks</th><th>% ที่ทราบภาษา</th></tr></thead><tbody>{rows.slice(page*10,page*10+10).map(r=><tr key={r.name}><td>{r.name}</td><td>{fmt(r.value)}</td><td>{fmt(r.owners)}</td><td>{fmt(r.stars)}</td><td>{fmt(r.forks)}</td><td>{pct(r.value,d.known)}</td></tr>)}</tbody></table></div>
+ <div className="overflow-x-auto"><table><thead><tr><th>ชื่อ</th><th>Repo</th><th>บัญชี</th><th>Stars</th><th>Forks</th><th>% ที่ทราบภาษา</th></tr></thead><tbody>{rows.slice(page*10,page*10+10).map(r=><tr key={r.name}><td><LanguageName name={r.name}/></td><td>{fmt(r.value)}</td><td>{fmt(r.owners)}</td><td>{fmt(r.stars)}</td><td>{fmt(r.forks)}</td><td>{pct(r.value,d.known)}</td></tr>)}</tbody></table></div>
  <div className="flex items-center justify-end gap-3 mt-4"><button disabled={!page} onClick={()=>go(page-1)}>ก่อนหน้า</button>{page+1}<button disabled={(page+1)*10>=rows.length} onClick={()=>go(page+1)}>ถัดไป</button></div></article>
 }
 export default function Dashboard({data,baseline,filters:f,summary,expires}:{expires:number,summary:boolean,data:Data,baseline?:Data,filters:Record<string,string>}){
@@ -63,7 +72,7 @@ export default function Dashboard({data,baseline,filters:f,summary,expires}:{exp
  <strong>{fmt(y.value)}</strong><i style={{height:Math.max(2,y.value/peak*140)}}/><span>{y.name}</span></div>)}</div></div></article>
  const pie=[{name:"มีค่าภาษา",value:d.known,fill:"#2962ed"},{name:"ไม่มีค่า",value:d.missing,fill:"#16b8a6"}]
  const group=<article className="segments"><div className="row"><h2>การแบ่งกลุ่มตามจำนวน Repository</h2><select aria-label="หน่วยของกราฟ" value={Number(metric)} onChange={e=>change(e.target.value==="1")}><option value="0">จำนวนบัญชี</option><option value="1">จำนวน Repo</option></select></div><p>กลุ่มคงที่ตามจำนวน Repository ต่อบัญชีในชุดเต็ม · ยอดคำนวณหลังกรอง</p><Bars rows={d.groups.map(g=>({name:g.name,value:metric?g.repos:g.value}))} unit={metric?"Repo":"บัญชี"}/></article>
- const ranking=<article className="ranking"><div className="row"><h2>ภาษาที่พบมากที่สุด 10 อันดับ</h2>{!i&&<a onClick={navigate} href={"/languages"+suffix}>ดูทั้งหมด <ArrowUpRight size={16}/></a>}</div><p>จำนวน Repository หลังกรอง · ไม่รวม Unknown</p><Bars rows={d.languages.slice(0,10)} unit="Repo"/>{!d.languages.length&&<p>ไม่มี Repository ที่ระบุภาษา</p>}</article>
+ const ranking=<article className="ranking"><div className="row"><h2>ภาษาที่พบมากที่สุด 10 อันดับ</h2>{!i&&<a onClick={navigate} href={"/languages"+suffix}>ดูทั้งหมด <ArrowUpRight size={16}/></a>}</div><p>จำนวน Repository หลังกรอง · ไม่รวม Unknown</p><Bars language rows={d.languages.slice(0,10)} unit="Repo"/>{!d.languages.length&&<p>ไม่มี Repository ที่ระบุภาษา</p>}</article>
  const coverage=<article><h2>การระบุภาษา</h2><p>สัดส่วนจาก Repository หลังกรอง</p><div className="donut"><PieChart width={216} height={216}><Pie data={pie} dataKey="value" innerRadius={75} outerRadius={97} cornerRadius={5} paddingAngle={d.known&&d.missing?2:0} startAngle={90} endAngle={-270} isAnimationActive={false}/><Tooltip/></PieChart><div><strong>{pct(d.known,d.repos)}</strong><p>มีค่าภาษา</p></div></div>{pie.map(x=><div className="legend" key={x.name}><i style={{background:x.fill}}/>{x.name}<strong>{fmt(x.value)}</strong>{pct(x.value,d.repos)}</div>)}</article>
  const limits=<div className="note"><Info size={18}/>ชุดข้อมูลนี้ไม่มีข้อมูลผู้ติดตามและตำแหน่งที่ตั้งของบัญชี</div>
  return <div className={toggle?"shell toggle":"shell"}>
