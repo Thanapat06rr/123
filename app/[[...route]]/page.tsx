@@ -1,7 +1,7 @@
 import Login from "../login"
 import {configured,sessionExpiry} from "../session"
 import {redirect} from "next/navigation"
-import {summaryData} from "../summary"
+import {summaryData,filterViews} from "../summary"
 import Dashboard from "../dashboard"
 import {loadData} from "../clean"
 import {notFound} from "next/navigation"
@@ -28,7 +28,7 @@ export default async function Page({params,searchParams}:{searchParams:Promise<R
    const baseline=Object.keys(filters).length ? read({}) : undefined
    const sessionMs=expires-Date.now()
    if(sessionMs<=0)return <Login ready={configured}/>
-   return <Dashboard sessionMs={sessionMs} summary={summary} key={JSON.stringify(filters)} filters={filters} data={data} baseline={baseline}/>
+   return <Dashboard views={summary?filterViews():undefined} sessionMs={sessionMs} summary={summary} key={JSON.stringify(filters)} filters={filters} data={data} baseline={baseline}/>
  } catch(error) {
    console.error("Dashboard data load failed",error)
    const message=error instanceof Error ? error.message : ""

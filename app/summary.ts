@@ -2,7 +2,7 @@ import {createHash} from "node:crypto"
 import snapshot from "./summary.json"
 import type {Data} from "./clean"
 
-type View=Pick<Data,"repos"|"owners"|"stars"|"forks"|"known"|"missing"|"median"|"languages"|"yearly"|"groups">
+export type View=Pick<Data,"repos"|"owners"|"stars"|"forks"|"known"|"missing"|"median"|"languages"|"yearly"|"groups">
 const {baseline,views}=snapshot.payload as {baseline:Data,views:Record<string,View>}
 let checked=false
 export function summaryData(filters:Record<string,string>){
@@ -15,4 +15,10 @@ export function summaryData(filters:Record<string,string>){
  if(!key)return baseline
  if(!Object.hasOwn(views,key))return null
  return {...baseline,...views[key]}
+}
+
+// Only called after authentication and snapshot verification.
+export function filterViews(){
+ summaryData({})
+ return views
 }
