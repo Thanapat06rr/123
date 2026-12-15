@@ -8,6 +8,16 @@ try{
  const errors=[]
  page.on('pageerror',e=>errors.push(e.message))
  const url="http://localhost:3000/"
+ process.loadEnvFile(".env.local")
+ await page.goto(url+"languages")
+ await page.fill('[name=username]',process.env.LOGIN_USERNAME)
+ await page.fill('[name=password]','incorrect')
+ await page.click('button[type=submit]')
+ await page.waitForSelector('main [role=alert]')
+ await page.fill('[name=username]',process.env.LOGIN_USERNAME)
+ await page.fill('[name=password]',process.env.LOGIN_PASSWORD)
+ await page.click('button[type=submit]')
+ await page.waitForSelector('.stats',{timeout:30000})
  const cases=JSON.parse(fs.readFileSync('phase2_cleaning/reports/filter_reference_cases.json')).cases
  for(const c of cases){
   const response=await page.goto(url+"?"+new URLSearchParams(c.filters))
@@ -36,5 +46,13 @@ try{
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=375),path)
   console.log(path)
  }
+ await page.click('.logout')
+ await page.waitForSelector('[name=password]')
+ for(const path of ['','languages','activity','segmentation','data-quality','insights','methodology','user-guide']){
+   const response=await page.request.get(url+path)
+   const html=await response.text()
+   assert(html.includes('name="password"')&&!html.includes('200,210')&&!html.includes('173352'))
+ }
+ console.log("Login, logout and protected routes OK")
  assert.deepEqual(errors,[])
 }finally{await browser.close()}

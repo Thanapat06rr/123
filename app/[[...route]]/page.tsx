@@ -1,3 +1,6 @@
+import Login from "../login"
+import {configured,sessionExpiry} from "../session"
+import {redirect} from "next/navigation"
 import {summaryData} from "../summary"
 import Dashboard from "../dashboard"
 import {loadData} from "../clean"
@@ -6,7 +9,10 @@ export const dynamic="force-dynamic"
 export default async function Page({params,searchParams}:{searchParams:Promise<Record<string,string|string[]>>,params:Promise<{route?:string[]}>}){
  const path=(await params).route?.join("/")??""
  const index=["","languages","activity","segmentation","data-quality","insights","methodology","user-guide"].indexOf(path)
- if(index<0) notFound()
+ if(index<0&&path!=="login") notFound()
+ const expires=await sessionExpiry()
+ if(!expires)return <Login ready={configured}/>
+ if(path==="login")redirect("/")
 
  const filters:Record<string,string>={}
  const search=await searchParams
@@ -20,7 +26,7 @@ export default async function Page({params,searchParams}:{searchParams:Promise<R
    const data=read(filters)
    if(!data)return <main><article><h2>ไม่มีผลสรุปสำหรับเงื่อนไขนี้</h2><p>เลือกภาษา กลุ่มบัญชี หรือสถานะเก็บถาวรทีละอย่าง หรือเลือกปีร่วมกับประเภท Repository</p><a href={"/"+path}>ล้างทั้งหมด</a></article></main>
    const baseline=Object.keys(filters).length ? read({}) : undefined
-   return <Dashboard summary={summary} key={JSON.stringify(filters)} filters={filters} data={data} baseline={baseline}/>
+   return <Dashboard expires={expires} summary={summary} key={JSON.stringify(filters)} filters={filters} data={data} baseline={baseline}/>
  } catch(error) {
    console.error("Dashboard data load failed",error)
    const message=error instanceof Error ? error.message : ""

@@ -1,0 +1,15 @@
+.login{min-height:100dvh;max-width:none;place-items:center;padding:20px;background:radial-gradient(ellipse at top right,#234488,transparent 65%),#101d36}
+.login article{width:min(410px,100%);padding:clamp(22px,6vw,38px);box-shadow:0 24px 80px #030d2440;border-radius:22px}
+.login .brand{color:#13264a;padding:0;height:auto;margin-bottom:30px}
+.login form{display:grid;gap:18px;margin:26px 0}
+.login label{display:grid;border:0;padding:0;gap:6px;font-weight:600}
+.login input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px 42px 11px 12px;font:400 16px Inter,sans-serif}
+.login label span{position:relative}
+.login button[type=button]{position:absolute;right:4px;top:4px;padding:9px;color:#526684;border:none}
+.login button[type=submit],.login .access,.logout{display:flex;align-items:center;justify-content:center;gap:9px}
+.login button[type=submit]{background:#245be6;color:white;font-size:15px;padding:11px;border:none}
+.login [role=alert]{color:#ac2436}
+.login .access{margin-top:24px;font-size:12px}
+.logout{color:#30476a;padding:7px;border-radius:8px}
+.logout:hover{background:#eef3ff}
+@media(max-width:767px){.logout span{display:none}}

@@ -1,5 +1,7 @@
 "use client"
-import {useState} from "react"
+import {logout} from "./actions"
+import {LogOut} from "lucide-react"
+import {useEffect,useState} from "react"
 import {usePathname} from "next/navigation"
 import {PieChart,Pie,Tooltip} from "recharts"
 import {LayoutDashboard,CodeXml,Activity,Users,ShieldCheck,Lightbulb,BookOpen,HelpCircle,Menu,GitFork,Star,FolderGit2,ArrowUpRight,Search,ChartNoAxesCombined,PanelLeft,Info,SlidersHorizontal,RotateCcw,ChartPie,CalendarDays} from "lucide-react"
@@ -24,7 +26,13 @@ function Languages({data:d}:{data:Data}){
  <div className="overflow-x-auto"><table><thead><tr><th>ชื่อ</th><th>Repo</th><th>บัญชี</th><th>Stars</th><th>Forks</th><th>% ที่ทราบภาษา</th></tr></thead><tbody>{rows.slice(page*10,page*10+10).map(r=><tr key={r.name}><td>{r.name}</td><td>{fmt(r.value)}</td><td>{fmt(r.owners)}</td><td>{fmt(r.stars)}</td><td>{fmt(r.forks)}</td><td>{pct(r.value,d.known)}</td></tr>)}</tbody></table></div>
  <div className="flex items-center justify-end gap-3 mt-4"><button disabled={!page} onClick={()=>go(page-1)}>ก่อนหน้า</button>{page+1}<button disabled={(page+1)*10>=rows.length} onClick={()=>go(page+1)}>ถัดไป</button></div></article>
 }
-export default function Dashboard({data,baseline,filters:f,summary}:{summary:boolean,data:Data,baseline?:Data,filters:Record<string,string>}){
+export default function Dashboard({data,baseline,filters:f,summary,expires}:{expires:number,summary:boolean,data:Data,baseline?:Data,filters:Record<string,string>}){
+ useEffect(()=>{
+   const timer=setTimeout(()=>window.location.reload(),Math.max(1000,expires-Date.now()))
+   const restore=(event:PageTransitionEvent)=>{if(event.persisted)window.location.reload()}
+   window.addEventListener("pageshow",restore)
+   return ()=>{clearTimeout(timer);window.removeEventListener("pageshow",restore)}
+ },[expires])
  const path=usePathname()
  const i=Math.max(0,paths.indexOf(path.replace(/^\/|\/$/g,"")))
  const d=i<4?data:baseline??data
@@ -61,7 +69,7 @@ export default function Dashboard({data,baseline,filters:f,summary}:{summary:boo
  return <div className={toggle?"shell toggle":"shell"}>
  <aside><div className="brand"><ChartNoAxesCombined/>GitScope</div><small>ANALYTICS</small>{names.map((name,j)=>{const Icon=icons[j];return <div key={name}>{j===6&&<small>RESOURCES</small>}<a onClick={navigate} aria-current={i===j?"page":undefined} href={"/"+paths[j]+suffix} ><Icon size={19}/>{name}</a></div>})}<div className="sidefoot"><GitFork size={17}/> Data Cleaning · Phase 2</div></aside>
  {toggle&&<button className="veil" aria-label="ปิดเมนู" onClick={()=>set(false)}/>}
- <section><header><button aria-label="สลับเมนู" onClick={()=>set(!toggle)}><PanelLeft className="hidden md:block" size={20}/><Menu className="md:hidden" size={20}/></button>Egypt GitHub <span> / </span>{names[i]}<em>CLEANED</em></header>
+ <section><header><button aria-label="สลับเมนู" onClick={()=>set(!toggle)}><PanelLeft className="hidden md:block" size={20}/><Menu className="md:hidden" size={20}/></button>Egypt GitHub <span> / </span>{names[i]}<em>CLEANED</em><form action={logout}><button className="logout" aria-label="ออกจากระบบ"><LogOut size={17}/><span>ออกจากระบบ</span></button></form></header>
  <main><div className="heading"><div><h1>{i?names[i]:"ภาพรวม GitHub ในอียิปต์"}</h1><p>{i<4?summary?"ข้อมูลสรุปตามตัวกรอง":"ข้อมูลตามตัวกรอง":"ข้อมูลอ้างอิงทั้งชุด"} · เวอร์ชัน {d.version}</p></div>{i<4&&<button className="expand" aria-expanded={more} onClick={()=>showMore(!more)}><SlidersHorizontal size={16}/>{more?"ย่อตัวกรอง":"ตัวกรองเพิ่มเติม"}{Object.keys(f).length>0&&<b>{Object.keys(f).length}</b>}</button>}</div>
  {i<4&&<><form key={i} className={more?"filters expanded":"filters"} method="get">
  {summary&&<p style={{gridColumn:"1/-1"}}>โหมดข้อมูลสรุป · เลือกได้ทีละเงื่อนไข ยกเว้นปีและประเภทที่เลือกคู่กันได้ การเลือกเงื่อนไขอื่นจะแทนที่ค่าเดิม</p>}
