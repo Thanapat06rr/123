@@ -4,7 +4,7 @@ import languageIcons from "./language-icons.json"
 import {logout} from "./actions"
 import {LogOut} from "lucide-react"
 import {useEffect,useState} from "react"
-import {usePathname} from "next/navigation"
+import {usePathname,useRouter} from "next/navigation"
 import {PieChart,Pie,Tooltip} from "recharts"
 import {LayoutDashboard,CodeXml,Activity,Users,ShieldCheck,Lightbulb,BookOpen,HelpCircle,Menu,GitFork,Star,FolderGit2,ArrowUpRight,Search,ChartNoAxesCombined,PanelLeft,Info,SlidersHorizontal,RotateCcw,ChartPie,CalendarDays} from "lucide-react"
 import type {Data} from "./clean"
@@ -35,13 +35,24 @@ function Languages({data:d}:{data:Data}){
  <div className="overflow-x-auto"><table><thead><tr><th>ชื่อ</th><th>Repo</th><th>บัญชี</th><th>Stars</th><th>Forks</th><th>% ที่ทราบภาษา</th></tr></thead><tbody>{rows.slice(page*10,page*10+10).map(r=><tr key={r.name}><td><LanguageName name={r.name}/></td><td>{fmt(r.value)}</td><td>{fmt(r.owners)}</td><td>{fmt(r.stars)}</td><td>{fmt(r.forks)}</td><td>{pct(r.value,d.known)}</td></tr>)}</tbody></table></div>
  <div className="flex items-center justify-end gap-3 mt-4"><button disabled={!page} onClick={()=>go(page-1)}>ก่อนหน้า</button>{page+1}<button disabled={(page+1)*10>=rows.length} onClick={()=>go(page+1)}>ถัดไป</button></div></article>
 }
-export default function Dashboard({data,baseline,filters:f,summary,expires}:{expires:number,summary:boolean,data:Data,baseline?:Data,filters:Record<string,string>}){
+export default function Dashboard({data,baseline,filters:f,summary,sessionMs}:{sessionMs:number,summary:boolean,data:Data,baseline?:Data,filters:Record<string,string>}){
+ const router=useRouter()
  useEffect(()=>{
-   const timer=setTimeout(()=>window.location.reload(),Math.max(1000,expires-Date.now()))
-   const restore=(event:PageTransitionEvent)=>{if(event.persisted)window.location.reload()}
+   // Use a server-calculated duration so clock skew cannot trigger a reload loop.
+   const deadline=performance.now()+sessionMs
+   const timer=setTimeout(()=>router.refresh(),sessionMs+500)
+   const restore=(event:PageTransitionEvent)=>{if(event.persisted)router.refresh()}
+   const resume=()=>{
+     if(document.visibilityState==="visible" && performance.now()>=deadline)router.refresh()
+   }
    window.addEventListener("pageshow",restore)
-   return ()=>{clearTimeout(timer);window.removeEventListener("pageshow",restore)}
- },[expires])
+   document.addEventListener("visibilitychange",resume)
+   return ()=>{
+     clearTimeout(timer)
+     window.removeEventListener("pageshow",restore)
+     document.removeEventListener("visibilitychange",resume)
+   }
+ },[sessionMs,router])
  const path=usePathname()
  const i=Math.max(0,paths.indexOf(path.replace(/^\/|\/$/g,"")))
  const d=i<4?data:baseline??data

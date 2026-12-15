@@ -26,7 +26,9 @@ export default async function Page({params,searchParams}:{searchParams:Promise<R
    const data=read(filters)
    if(!data)return <main><article><h2>ไม่มีผลสรุปสำหรับเงื่อนไขนี้</h2><p>เลือกภาษา กลุ่มบัญชี หรือสถานะเก็บถาวรทีละอย่าง หรือเลือกปีร่วมกับประเภท Repository</p><a href={"/"+path}>ล้างทั้งหมด</a></article></main>
    const baseline=Object.keys(filters).length ? read({}) : undefined
-   return <Dashboard expires={expires} summary={summary} key={JSON.stringify(filters)} filters={filters} data={data} baseline={baseline}/>
+   const sessionMs=expires-Date.now()
+   if(sessionMs<=0)return <Login ready={configured}/>
+   return <Dashboard sessionMs={sessionMs} summary={summary} key={JSON.stringify(filters)} filters={filters} data={data} baseline={baseline}/>
  } catch(error) {
    console.error("Dashboard data load failed",error)
    const message=error instanceof Error ? error.message : ""
