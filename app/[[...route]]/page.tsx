@@ -24,7 +24,7 @@ export default async function Page({params,searchParams}:{searchParams:Promise<R
    const summary=process.env.DASHBOARD_SUMMARY_ONLY==="yes"
    const read=summary?summaryData:loadData
    const data=read(filters)
-   if(!data)return <main><article><h2>ไม่มีผลสรุปสำหรับเงื่อนไขนี้</h2><p>เลือกภาษา กลุ่มบัญชี หรือสถานะเก็บถาวรทีละอย่าง หรือเลือกปีร่วมกับประเภท Repository</p><a href={"/"+path}>ล้างทั้งหมด</a></article></main>
+   if(!data)return <main><article><h2>ไม่มีผลสรุปสำหรับเงื่อนไขนี้</h2><p>เลือกภาษา ปีสร้าง และประเภทร่วมกันได้ ส่วนกลุ่มบัญชีและสถานะเก็บถาวรใช้แยกทีละตัว</p><a href={"/"+path}>ล้างทั้งหมด</a></article></main>
    const baseline=Object.keys(filters).length ? read({}) : undefined
    const sessionMs=expires-Date.now()
    if(sessionMs<=0)return <Login ready={configured}/>

@@ -1,9 +1,11 @@
+import {gunzipSync} from "node:zlib"
 import {createHash} from "node:crypto"
 import snapshot from "./summary.json"
 import type {Data} from "./clean"
 
-export type View=Pick<Data,"repos"|"owners"|"stars"|"forks"|"known"|"missing"|"median"|"languages"|"yearly"|"groups">
-const {baseline,views}=snapshot.payload as {baseline:Data,views:Record<string,View>}
+import {filterView,type FilterIndex} from "./filter-view"
+const {baseline,views}=snapshot.payload as {baseline:Data,views:FilterIndex["views"]}
+const index:FilterIndex={views,breakdowns:JSON.parse(gunzipSync(Buffer.from(snapshot.payload.breakdowns,"base64")).toString("utf8"))}
 let checked=false
 export function summaryData(filters:Record<string,string>){
  if(!checked){
@@ -13,12 +15,12 @@ export function summaryData(filters:Record<string,string>){
  }
  const key=new URLSearchParams(filters).toString()
  if(!key)return baseline
- if(!Object.hasOwn(views,key))return null
- return {...baseline,...views[key]}
+ const view=filterView(index,baseline,key)
+ return view?{...baseline,...view}:null
 }
 
 // Only called after authentication and snapshot verification.
 export function filterViews(){
  summaryData({})
- return views
+ return index
 }

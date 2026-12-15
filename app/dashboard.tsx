@@ -7,7 +7,7 @@ import {useEffect,useState,useTransition} from "react"
 import {usePathname,useRouter,useSearchParams} from "next/navigation"
 import {PieChart,Pie,Tooltip} from "recharts"
 import {LayoutDashboard,CodeXml,Activity,Users,ShieldCheck,Lightbulb,BookOpen,HelpCircle,Menu,GitFork,Star,FolderGit2,ArrowUpRight,Search,ChartNoAxesCombined,PanelLeft,Info,SlidersHorizontal,RotateCcw,ChartPie,CalendarDays} from "lucide-react"
-import type {View} from "./summary"
+import {filterView,type FilterIndex} from "./filter-view"
 import type {Data} from "./clean"
 const names=["ภาพรวม","ภาษาในโครงการ","กิจกรรมบัญชี","กลุ่มบัญชี","คุณภาพข้อมูล","ข้อค้นพบ","วิธีวิเคราะห์","คู่มือการใช้งาน"]
 const icons=[LayoutDashboard,CodeXml,Activity,Users,ShieldCheck,Lightbulb,BookOpen,HelpCircle]
@@ -36,7 +36,7 @@ function Languages({data:d}:{data:Data}){
  <div className="overflow-x-auto"><table><thead><tr><th>ชื่อ</th><th>Repo</th><th>บัญชี</th><th>Stars</th><th>Forks</th><th>% ที่ทราบภาษา</th></tr></thead><tbody>{rows.slice(page*10,page*10+10).map(r=><tr key={r.name}><td><LanguageName name={r.name}/></td><td>{fmt(r.value)}</td><td>{fmt(r.owners)}</td><td>{fmt(r.stars)}</td><td>{fmt(r.forks)}</td><td>{pct(r.value,d.known)}</td></tr>)}</tbody></table></div>
  <div className="flex items-center justify-end gap-3 mt-4"><button disabled={!page} onClick={()=>go(page-1)}>ก่อนหน้า</button>{page+1}<button disabled={(page+1)*10>=rows.length} onClick={()=>go(page+1)}>ถัดไป</button></div></article>
 }
-export default function Dashboard({data,baseline,filters,summary,sessionMs,views}:{views?:Record<string,View>,sessionMs:number,summary:boolean,data:Data,baseline?:Data,filters:Record<string,string>}){
+export default function Dashboard({data,baseline,filters,summary,sessionMs,views}:{views?:FilterIndex,sessionMs:number,summary:boolean,data:Data,baseline?:Data,filters:Record<string,string>}){
  const router=useRouter()
  useEffect(()=>{
    // Use a server-calculated duration so clock skew cannot trigger a reload loop.
@@ -65,12 +65,12 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
  }
  const query=new URLSearchParams(f).toString()
  const full=baseline??data
- const view=views?.[query]
+ const view=views?filterView(views,full,query):null
  const d=i>=4?full:!summary?data:view?{...full,...view}:full
  function apply(next:string){
    if(query===next)return
    const url=path+(next?"?"+next:"")
-   if(summary&&(!next||views?.[next]))window.history.pushState(null,"",url)
+   if(summary&&views&&filterView(views,full,next))window.history.pushState(null,"",url)
    else transition(()=>router.push(url,{scroll:false}))
  }
  function submit(event:React.FormEvent<HTMLFormElement>){
@@ -107,8 +107,8 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
  },[query])
  function update(key:string,value:string){
    if(!value)return select({...selected,[key]:""})
-   const pair=key==="created_year"||key==="repository_type"
-   select(pair?{created_year:selected.created_year||"",repository_type:selected.repository_type||"",[key]:value}:{[key]:value})
+   const combined=["language","created_year","repository_type"].includes(key)
+   select(combined?{language:selected.language||"",created_year:selected.created_year||"",repository_type:selected.repository_type||"",[key]:value}:{[key]:value})
  }
  const [byOwner,rankByOwner]=useState(false)
  const leaders=byOwner?[...d.languages].sort((a,b)=>b.owners-a.owners):d.languages
@@ -145,7 +145,7 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
   <div>
    {!i&&<div className="kicker">EGYPT · GITHUB ANALYTICS</div>}
    <h1>{i?names[i]:"ภาพรวม GitHub ในอียิปต์"}</h1>
-   <p>{i<4?(summary?"เลือกกรองทีละเงื่อนไข หรือใช้ปีสร้างร่วมกับประเภท":"สำรวจคลังโค้ด ภาษา และกิจกรรมของบัญชีเจ้าของ"):"ข้อมูลอ้างอิงทั้งชุด · "+d.version}</p>
+   <p>{i<4?(summary?"กรองภาษา ปีสร้าง และประเภทพร้อมกันได้":"สำรวจคลังโค้ด ภาษา และกิจกรรมของบัญชีเจ้าของ"):"ข้อมูลอ้างอิงทั้งชุด · "+d.version}</p>
   </div>
   {!i&&<svg aria-hidden="true" className="horizon" viewBox="0 0 520 144">
    <defs>
@@ -180,6 +180,6 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
  {i===4&&<article><h2>ผลการทำความสะอาดทั้งชุด</h2><table><tbody>{[["แถวดิบ",a.raw_shape[0]],["แถวที่นำออก",a.rows_removed_total],["Repository หลังทำความสะอาด",d.repos],["คีย์ Repository ซ้ำ",a.duplicate_repository_ids],["ไม่ระบุภาษา",a.missing_language_count],["วันที่ต้องตรวจสอบ",a.date_consistency_flagged_rows],["ติดธง IQR",a.numeric_iqr_flagged_rows]].map(([k,v])=><tr key={k}><td>{k}</td><td>{fmt(Number(v))}</td></tr>)}</tbody></table><p>คงค่าที่ผิดสังเกตและติดธงไว้ การติดธงเพียงอย่างเดียวไม่ได้บ่งชี้ว่าข้อมูลผิด</p></article>}
  {i===5&&<><article><h2>กลุ่ม 51+ มี Repository {pct(d.groups[4].repos,d.repos)} ของทั้งชุด</h2><p>กลุ่มนี้คิดเป็น {pct(d.groups[4].value,d.owners)} ของบัญชี จึงควรอ่านมัธยฐานคู่กับค่าเฉลี่ย</p><p>cleaned_data.csv · สถิติพรรณนา รอผล EDA</p></article><article><h2>ไม่ระบุภาษา {pct(d.missing,d.repos)}</h2><p>อันดับครอบคลุมเฉพาะรายการที่ทราบภาษา · cleaned_data.csv</p></article>{limits}</>}
  {i===6&&<><article><h2>2_Egypt_Developers_GitHub.csv</h2><p>{summary?"ใช้ผลรวมที่ตรวจสอบก่อนส่งออกและตรวจ SHA-256 ของไฟล์สรุป":"ตรวจ SHA-256 กับ meta/manifest.json และเทียบยอดกับ baseline_kpi.json"} · ยังไม่ทราบวันเก็บข้อมูลที่ยืนยันแล้ว</p><p>cleaned_data.csv มีหนึ่งแถวต่อ Repository กรองแถวก่อนนับบัญชีเจ้าของไม่ซ้ำและรวม Stars กับ Forks แยกกัน บัญชีอาจเป็นองค์กร</p><p>ความครบถ้วนของภาษา = จำนวน Repository ที่ทราบภาษา ÷ จำนวนหลังกรอง โดยแยก Unknown ออกจากอันดับ</p><p>กลุ่มบัญชีอิงจำนวน Repository ในชุดเต็มเสมอ ปีอ้างอิงวันที่สร้าง UTC ดาวเป็นยอด ณ เวลาที่สังเกต ไม่ใช่ดาวที่ได้รับในปีนั้น</p></article>{limits}</>}
- {i===7&&<article><h2>วิธีใช้งาน</h2><p>1. {summary?"เลือกภาษา กลุ่มบัญชี หรือสถานะเก็บถาวรทีละอย่าง หรือเลือกปีร่วมกับประเภท แล้วกดกรองข้อมูล":"กดตัวกรองเพิ่มเติมเพื่อดูทุกเงื่อนไข เลือกภาษา ปีสร้าง ประเภท กลุ่มบัญชี สถานะเก็บถาวร หรือช่วงดาวรวมค่าขอบ แล้วกดกรองข้อมูล"}</p><p>2. สี่หน้าแรกใช้ตัวกรองร่วมกัน เลือกล้างทั้งหมดเพื่อคืนค่า หน้าอื่นอ้างอิงชุดเต็ม</p><p>3. ในหน้าภาษา ค้นหาและเรียงเฉพาะตาราง หรือเลือก Unknown ในแถบกรองเพื่อดูยอดที่ขาดภาษา</p><p>4. สลับกราฟกลุ่มระหว่างบัญชีกับคลังโค้ด Stars คือยอดติดดาว Forks คือยอดแยกสำเนา</p></article>}
+ {i===7&&<article><h2>วิธีใช้งาน</h2><p>1. {summary?"เลือกภาษา ปีสร้าง และประเภทพร้อมกันได้ ส่วนกลุ่มบัญชีและสถานะเก็บถาวรใช้แยกทีละตัว แล้วกดกรองข้อมูล":"กดตัวกรองเพิ่มเติมเพื่อดูทุกเงื่อนไข เลือกภาษา ปีสร้าง ประเภท กลุ่มบัญชี สถานะเก็บถาวร หรือช่วงดาวรวมค่าขอบ แล้วกดกรองข้อมูล"}</p><p>2. สี่หน้าแรกใช้ตัวกรองร่วมกัน เลือกล้างทั้งหมดเพื่อคืนค่า หน้าอื่นอ้างอิงชุดเต็ม</p><p>3. ในหน้าภาษา ค้นหาและเรียงเฉพาะตาราง หรือเลือก Unknown ในแถบกรองเพื่อดูยอดที่ขาดภาษา</p><p>4. สลับกราฟกลุ่มระหว่างบัญชีกับคลังโค้ด Stars คือยอดติดดาว Forks คือยอดแยกสำเนา</p></article>}
  <footer>GitScope · Phase 2 · ใช้ภายในทีม<a onClick={navigate} href={"/methodology"+suffix}>ที่มาและวิธีคำนวณ</a></footer></main></section></div>
 }

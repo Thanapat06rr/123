@@ -1,3 +1,4 @@
+import {gunzipSync} from "node:zlib"
 import {loadData} from "./app/clean.ts"
 import fs from "node:fs"
 import assert from "node:assert/strict"
@@ -10,3 +11,16 @@ const results=ref.cases.map(c=>{
 })
 console.log(results.map(r=>r.case_id))
 fs.writeFileSync("web_handoff/phase2_validation.json",JSON.stringify({version:ref.data_version,results},null,2))
+import {filterView} from "./app/filter-view.ts"
+const {baseline,views,breakdowns}=JSON.parse(fs.readFileSync("app/summary.json")).payload
+const index={views,breakdowns:JSON.parse(gunzipSync(Buffer.from(breakdowns,"base64")).toString("utf8"))}
+for(const language of ["JavaScript","C++","Unknown","Python"]){
+ for(const created_year of ["2009","2024",""]){
+  for(const repository_type of ["","Fork","Non-fork"]){
+   const filters={language,...created_year&&{created_year},...repository_type&&{repository_type}}
+   const view=filterView(index,baseline,new URLSearchParams(filters).toString())
+   assert.deepEqual({...baseline,...view},loadData(filters))
+  }
+ }
+}
+console.log("36 language filter comparisons passed")

@@ -94,3 +94,27 @@ export function loadData(q:Query={}){
  return aggregate(cached,q)
 }
 export type Data=ReturnType<typeof loadData>
+
+// Export only aggregates. Partition once so each language query scans its own rows.
+export function* languageBreakdowns(){
+ loadData()
+ const source=cached!
+ const byLanguage=new Map<string,Row[]>()
+ for(const row of source.rows){
+   if(!byLanguage.has(row.language))byLanguage.set(row.language,[])
+   byLanguage.get(row.language)!.push(row)
+ }
+ for(const [language,rows] of byLanguage){
+   const subset={...source,rows}
+   for(const created_year of ["",...new Set(rows.map(r=>r.year))]){
+     for(const repository_type of ["","Fork","Non-fork"]){
+       if(!created_year&&!repository_type)continue
+       const filters:Query={language}
+       if(created_year)filters.created_year=created_year
+       if(repository_type)filters.repository_type=repository_type
+       const result=aggregate(subset,filters)
+       if(result.repos)yield {filters,result}
+     }
+   }
+ }
+}
