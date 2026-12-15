@@ -1,15 +1,50 @@
-.login{min-height:100dvh;max-width:none;place-items:center;padding:20px;background:radial-gradient(ellipse at top right,#234488,transparent 65%),#101d36}
-.login article{width:min(410px,100%);padding:clamp(22px,6vw,38px);box-shadow:0 24px 80px #030d2440;border-radius:22px}
-.login .brand{color:#13264a;padding:0;height:auto;margin-bottom:30px}
-.login form{display:grid;gap:18px;margin:26px 0}
-.login label{display:grid;border:0;padding:0;gap:6px;font-weight:600}
-.login input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px 42px 11px 12px;font:400 16px Inter,sans-serif}
-.login label span{position:relative}
-.login button[type=button]{position:absolute;right:4px;top:4px;padding:9px;color:#526684;border:none}
+.login{min-height:100dvh;max-width:none;grid-template-columns:52% 48%;background:white;gap:0;padding:0}
+.intro{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at bottom right,#215acc,transparent 72%),#0b245c;color:white;padding:clamp(32px,5vw,86px);padding-top:6vh;padding-bottom:0;display:flex;flex-direction:column}
+.intro:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#9dbbff38 1px,transparent 1px) 0 0/24px 24px;mask-image:linear-gradient(120deg,transparent 18%,black)}
+.login .brand{padding:0;height:auto;font-size:26px;letter-spacing:-1px}
+.login .brand svg{background:#376bff;width:42px;height:42px;padding:8px}
+.intro-copy{margin-block:auto;padding:clamp(44px,8vh,120px) 0 28px}
+.eyebrow{font-size:12px;letter-spacing:2.1px;font-weight:600;color:#89ebe7;display:flex;align-items:center;gap:12px}
+.eyebrow:before{content:"";width:30px;height:2px;background:currentColor}
+.intro h1{font-size:clamp(32px,3.6vw,66px);line-height:1.32;letter-spacing:-.035em;margin:18px 0}
+.intro h1 span{color:#8beee2}
+.intro p{max-width:500px;font-size:clamp(16px,1.22vw,19px);color:#d2e2ff;line-height:1.85}
+.intro ul,.intro li{display:flex;align-items:center;gap:8px}
+.intro ul{margin-top:26px;flex-wrap:wrap}
+.intro li{padding:7px 12px;border:1px solid #a5caff40;background:#ffffff0e;border-radius:30px;font-size:13px}
+.intro li svg{width:16px;color:#88ede6}
+.skyline{width:124%;max-width:none;margin:0 -12%;display:block}
+.login-panel{display:grid;place-items:center;padding:48px 7%}
+.login-box{width:min(100%,395px)}
+.login h2{font-size:34px;color:#102449;letter-spacing:-.7px}
+.login-box p{font-size:15px}
+.login form{display:grid;gap:21px;margin:32px 0}
+.login label{display:block;border:0;padding:0;margin-bottom:8px;font-weight:600}
+.field{position:relative;display:flex;align-items:center;color:#708199}
+.field>svg{position:absolute;left:16px;width:18px;pointer-events:none}
+.login input{width:100%;border:1px solid #ccd6e5;border-radius:11px;padding:0 45px;height:52px;font-size:16px;color:#14243e}
+.login input::placeholder{color:#778397;font-size:14px}
+.login input:focus-visible{outline:3px solid #2460f21c;border-color:#326aff}
+.login button[type=button]{position:absolute;right:4px;padding:12px;color:#526684;border:none}
 .login button[type=submit],.login .access,.logout{display:flex;align-items:center;justify-content:center;gap:9px}
-.login button[type=submit]{background:#245be6;color:white;font-size:15px;padding:11px;border:none}
+.login button[type=submit]{background:#245be6;color:white;font-size:16px;padding:14px;border:none;border-radius:11px;margin-top:5px;box-shadow:0 5px 14px #245be62b}
+.login button[type=submit]:hover{background:#194acc}
 .login [role=alert]{color:#ac2436}
-.login .access{margin-top:24px;font-size:12px}
+.login .access{border-top:1px solid #e4eaf2;padding-top:22px;font-size:13px}
+.login .access svg{color:#14867e}
 .logout{color:#30476a;padding:7px;border-radius:8px}
 .logout:hover{background:#eef3ff}
-@media(max-width:767px){.logout span{display:none}}
+@media(max-width:767px){
+ .logout span{display:none}
+ .login{grid-template-columns:100%;grid-template-rows:auto 1fr}
+ .intro{padding:24px}
+ .login .brand{font-size:21px}
+ .login .brand svg{width:34px;height:34px;padding:6px}
+ .intro-copy{padding:22px 0 0}
+ .intro h1{font-size:25px;margin:0 0 8px}
+ .intro p{font-size:14px;line-height:1.6}
+ .intro ul,.eyebrow,.skyline{display:none}
+ .login-panel{padding:30px 24px;align-items:start}
+ .login h2{font-size:27px}
+ .login form{margin:22px 0;gap:16px}
+}
