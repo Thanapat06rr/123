@@ -1,0 +1,6 @@
+phase1_profiling/
+phase2_cleaning/
+web_handoff/
+*.log
+.rules.txt
+*.pdf

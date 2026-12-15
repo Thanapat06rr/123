@@ -7,3 +7,4 @@ phase1_profiling/
 *.log
 
 phase2_cleaning/
+.deploy-check/
