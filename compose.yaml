@@ -1,0 +1,19 @@
+name: gitscope
+services:
+  dashboard:
+    image: gitscope:1.0
+    build: .
+    environment:
+      INTERNAL_HANDOFF: "1"
+    volumes:
+      - type: bind
+        source: ./website_data
+        target: /app/website_data
+        read_only: true
+        bind:
+          create_host_path: false
+    env_file:
+      - .env.local
+    ports:
+      - "127.0.0.1:3100:3000"
+    restart: unless-stopped

@@ -8,7 +8,8 @@ import {usePathname,useRouter,useSearchParams} from "next/navigation"
 import {PieChart,Pie,Tooltip} from "recharts"
 import {LayoutDashboard,CodeXml,Activity,Users,ShieldCheck,Lightbulb,BookOpen,HelpCircle,Menu,GitFork,Star,FolderGit2,ArrowUpRight,Search,ChartNoAxesCombined,PanelLeft,Info,SlidersHorizontal,RotateCcw,ChartPie,CalendarDays} from "lucide-react"
 import {filterView,type FilterIndex} from "./filter-view"
-import type {Data} from "./clean"
+import {ActivityReport,Concentration,Findings,LiveStory} from "./findings"
+import type {Data,Analysis} from "./clean"
 const names=["ภาพรวม","ภาษาในโครงการ","กิจกรรมบัญชี","กลุ่มบัญชี","คุณภาพข้อมูล","ข้อค้นพบ","วิธีวิเคราะห์","คู่มือการใช้งาน"]
 const icons=[LayoutDashboard,CodeXml,Activity,Users,ShieldCheck,Lightbulb,BookOpen,HelpCircle]
 const paths=["","languages","activity","segmentation","data-quality","insights","methodology","user-guide"]
@@ -36,7 +37,7 @@ function Languages({data:d}:{data:Data}){
  <div className="overflow-x-auto"><table><thead><tr><th>ชื่อ</th><th>Repo</th><th>บัญชี</th><th>Stars</th><th>Forks</th><th>% ที่ทราบภาษา</th></tr></thead><tbody>{rows.slice(page*10,page*10+10).map(r=><tr key={r.name}><td><LanguageName name={r.name}/></td><td>{fmt(r.value)}</td><td>{fmt(r.owners)}</td><td>{fmt(r.stars)}</td><td>{fmt(r.forks)}</td><td>{pct(r.value,d.known)}</td></tr>)}</tbody></table></div>
  <div className="flex items-center justify-end gap-3 mt-4"><button disabled={!page} onClick={()=>go(page-1)}>ก่อนหน้า</button>{page+1}<button disabled={(page+1)*10>=rows.length} onClick={()=>go(page+1)}>ถัดไป</button></div></article>
 }
-export default function Dashboard({data,baseline,filters,summary,sessionMs,views}:{views?:FilterIndex,sessionMs:number,summary:boolean,data:Data,baseline?:Data,filters:Record<string,string>}){
+export default function Dashboard({analysis,data,baseline,filters,summary,sessionMs,views}:{analysis?:Analysis,views?:FilterIndex,sessionMs:number,summary:boolean,data:Data,baseline?:Data,filters:Record<string,string>}){
  const router=useRouter()
  useEffect(()=>{
    // Use a server-calculated duration so clock skew cannot trigger a reload loop.
@@ -85,6 +86,7 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
    event.preventDefault()
    select({})
+   setLanguages([])
    const form=event.currentTarget.closest("form")
    if(form&&!summary)form.reset()
    apply("")
@@ -110,8 +112,10 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
    const combined=["language","created_year","repository_type"].includes(key)
    select(combined?{language:selected.language||"",created_year:selected.created_year||"",repository_type:selected.repository_type||"",[key]:value}:{[key]:value})
  }
- const [byOwner,rankByOwner]=useState(false)
- const leaders=byOwner?[...d.languages].sort((a,b)=>b.owners-a.owners):d.languages
+ const [rankingKey,rank]=useState<"owners"|"value"|"stars"|"forks">("value")
+ const units={value:"Repo",owners:"บัญชี",stars:"Stars",forks:"Forks"}
+ const leaders=[...d.languages].sort((a,b)=>b[rankingKey]-a[rankingKey])
+ const [languages,setLanguages]=useState((f.language||"").split("|").filter(l=>d.options.includes(l)))
  const stats=[["Repositories",fmt(d.repos),"คลังโค้ดไม่ซ้ำ",FolderGit2],["บัญชีเจ้าของ",fmt(d.owners),"เจ้าของคลังไม่ซ้ำ",Users],["Stars",fmt(d.stars),"ยอดติดดาวรวม",Star],["Forks",fmt(d.forks),"ยอดแยกสำเนารวม",GitFork],["หมวดภาษา",fmt(d.languages.length),"ไม่รวม Unknown",CodeXml],["ระบุภาษาได้",pct(d.known,d.repos),fmt(d.known)+" Repo",ChartPie]] as const
  const suffix=query?"?"+query:""
  const a=d.audit
@@ -125,21 +129,20 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
  const ranking=<article className="ranking">
   <div className="row"><h2><ChartBar/>ภาษายอดนิยม</h2>
    <div className="switcher" role="group" aria-label="จัดอันดับตาม">
-    <button aria-pressed={!byOwner} onClick={()=>rankByOwner(false)}>Repo</button>
-    <button aria-pressed={byOwner} onClick={()=>rankByOwner(true)}>บัญชี</button>
+    {(Object.keys(units) as (keyof typeof units)[]).map(k=><button key={k} aria-pressed={rankingKey===k} onClick={()=>rank(k)}>{units[k]}</button>)}
    </div>
   </div>
-  <p>10 อันดับแรกตามจำนวน{byOwner?"บัญชีเจ้าของ":" Repository"} · ไม่รวม Unknown</p>
-  <Bars language rows={leaders.slice(0,10).map(r=>({name:r.name,value:byOwner?r.owners:r.value}))} unit={byOwner?"บัญชี":"Repo"}/>
+  <p>10 อันดับแรกตามจำนวน {units[rankingKey]} · ไม่รวม Unknown</p>
+  <Bars language rows={leaders.slice(0,10).map(r=>({name:r.name,value:r[rankingKey]}))} unit={units[rankingKey]}/>
   {!d.languages.length&&<p>ไม่มี Repository ที่ระบุภาษา</p>}
   {!i&&<a onClick={navigate} href={"/languages"+suffix}>ดูตารางภาษาทั้งหมด <ArrowUpRight size={16}/></a>}
  </article>
  const coverage=<article className="coverage"><h2><PieIcon/>ความครบถ้วนของภาษา</h2><p>จาก {fmt(d.repos)} Repository ที่เลือก</p><div className="donut"><PieChart width={242} height={242}><Pie data={pie} dataKey="value" innerRadius={80} outerRadius={111} cornerRadius={5} paddingAngle={d.known&&d.missing?2:0} startAngle={90} endAngle={-270} isAnimationActive={false}/><Tooltip/></PieChart><div><strong>{pct(d.known,d.repos)}</strong><p>ระบุภาษาได้</p></div></div>{pie.map(x=><div className="legend" key={x.name}><i style={{background:x.fill}}/>{x.name}<strong>{fmt(x.value)}</strong>{pct(x.value,d.repos)}</div>)}</article>
  const limits=<div className="note"><Info size={18}/>ชุดข้อมูลนี้ไม่มีข้อมูลผู้ติดตามและตำแหน่งที่ตั้งของบัญชี</div>
  return <div className={toggle?"shell toggle":"shell"}>
- <aside><div className="brand"><ChartNoAxesCombined/>GitScope</div><small>การวิเคราะห์</small>{names.map((name,j)=>{const Icon=icons[j];return <div key={name}>{j===6&&<small>ข้อมูลอ้างอิง</small>}<a onClick={navigate} aria-current={i===j?"page":undefined} href={"/"+paths[j]+suffix} ><Icon size={19}/>{name}</a></div>})}<div className="sidefoot"><Database size={18}/><div>ข้อมูลระยะที่ 2<p>{d.version}</p></div></div></aside>
+ <aside><div className="brand"><ChartNoAxesCombined/>ภาพรวม GitHub</div><small>การวิเคราะห์</small>{names.map((name,j)=>{const Icon=icons[j];return <div key={name}>{j===6&&<small>ข้อมูลอ้างอิง</small>}<a onClick={navigate} aria-current={i===j?"page":undefined} href={"/"+paths[j]+suffix} ><Icon size={19}/>{name}</a></div>})}<div className="sidefoot"><Database size={18}/><div>ข้อมูลระยะที่ {analysis?4:2}<p>{d.version}</p></div></div></aside>
  {toggle&&<button className="veil" aria-label="ปิดเมนู" onClick={()=>set(false)}/>}
- <section><header><button aria-label="สลับเมนู" onClick={()=>set(!toggle)}><PanelLeft className="hidden md:block" size={20}/><Menu className="md:hidden" size={20}/></button><span className="crumb">GitScope <ChevronRight size={14}/></span>{names[i]}<em>ผ่านการทำความสะอาดแล้ว</em><form action={logout}><button className="logout" aria-label="ออกจากระบบ"><LogOut size={17}/><span>ออกจากระบบ</span></button></form></header>
+ <section><header><button aria-label="สลับเมนู" onClick={()=>set(!toggle)}><PanelLeft className="hidden md:block" size={20}/><Menu className="md:hidden" size={20}/></button><span className="crumb">ภาพรวม GitHub <ChevronRight size={14}/></span>{names[i]}<em>{analysis?"วิเคราะห์แล้ว · ภายในทีม":"ผ่านการทำความสะอาดแล้ว"}</em><form action={logout}><button className="logout" aria-label="ออกจากระบบ"><LogOut size={17}/><span>ออกจากระบบ</span></button></form></header>
  <main className={"screen-"+i}>
  <div className="heading">
   <div>
@@ -165,21 +168,22 @@ export default function Dashboard({data,baseline,filters,summary,sessionMs,views
  </div>
  {i<4&&<><form onSubmit={submit} aria-busy={pending} key={i} className={more?"filters expanded":"filters"} method="get">
 
- {selects.map(([key,title,options])=><label key={key}>{title}<select name={key} {...(summary?{value:selected[key]||"",onChange:(e:React.ChangeEvent<HTMLSelectElement>)=>update(key,e.target.value)}:{defaultValue:f[key]||""})}><option value="">ทั้งหมด</option>{options.map(o=><option key={o} value={o}>{o==="True"?"ใช่":o==="False"?"ไม่ใช่":o}</option>)}</select></label>)}
+ {selects.map(([key,title,options])=>analysis&&key==="language"?<div className="multi" key={key}><label>ภาษา · เลือกได้หลายภาษา<select aria-label="ภาษา" value="" onChange={e=>{const v=e.target.value;setLanguages(v?[...languages,v]:[])}}><option value="" disabled>{languages.length?"เพิ่มภาษา":"ทั้งหมด"}</option>{options.filter(o=>!languages.includes(o)).map(o=><option key={o}>{o}</option>)}</select></label>{languages.length>0&&<input type="hidden" name="language" value={languages.join("|")}/>}</div>:<label key={key}>{title}<select name={key} {...(summary?{value:selected[key]||"",onChange:(e:React.ChangeEvent<HTMLSelectElement>)=>update(key,e.target.value)}:{defaultValue:f[key]||""})}><option value="">ทั้งหมด</option>{options.map(o=><option key={o} value={o}>{o==="True"?"ใช่":o==="False"?"ไม่ใช่":o}</option>)}</select></label>)}
  {!summary&&["min","max"].map((k,j)=><label key={k}>{j?"ดาวสูงสุด":"ดาวต่ำสุด"}<input type="number" min="0" name={k} defaultValue={f[k]} placeholder={j?"ไม่จำกัด":"0"}/></label>)}
  <button type="button" aria-label="ตัวกรองเพิ่มเติม" className="expand" aria-expanded={more} onClick={()=>showMore(!more)}><SlidersHorizontal size={16}/>{more?"ย่อ":"เพิ่มเติม"}{Object.keys(f).length>0&&<b>{Object.keys(f).length}</b>}</button>
- <button disabled={pending} type="submit"><Search size={16}/>{pending?"กำลังกรอง…":"กรองข้อมูล"}</button><a onClick={clear} href={"/"+paths[i]}><RotateCcw size={15}/>ล้างทั้งหมด</a></form>
+ <button disabled={pending} type="submit"><Search size={16}/>{pending?"กำลังกรอง…":"กรองข้อมูล"}</button><a onClick={clear} href={"/"+paths[i]}><RotateCcw size={15}/>ล้างทั้งหมด</a>{analysis&&languages.length>0&&<div className="chips">{languages.map(l=><button key={l} type="button" aria-label={"ลบ "+l} onClick={()=>setLanguages(languages.filter(x=>x!==l))}>{l} ×</button>)}</div>}</form>
  {(i>0||!d.repos)&&<div className="row"><strong role="status">พบ {fmt(d.repos)} Repository · {fmt(d.owners)} บัญชี</strong><span>Unknown {fmt(d.missing)} Repo</span></div>}</>}
  {i<4&&!d.repos?<article>ไม่พบข้อมูลตามเงื่อนไข ลองเปลี่ยนตัวกรองหรือกดล้างทั้งหมด</article>:<>
- {!i&&<><div className="stats">{stats.map(([label,val,sub,Icon])=><article key={label}><div><Icon size={18}/>{label}</div><strong>{val}</strong><p>{sub}</p></article>)}</div><div className="charts">{ranking}{coverage}</div>{group}{yearly}{limits}</>}
+ {!i&&<><div className="stats">{stats.map(([label,val,sub,Icon])=><article key={label}><div><Icon size={18}/>{label}</div><strong>{val}</strong><p>{sub}</p></article>)}</div><div className="charts">{ranking}{coverage}</div>{group}{yearly}{analysis&&<LiveStory data={d} filtered={!!query}/>}{limits}</>}
  {i===1&&<><div className="charts">{ranking}{coverage}</div><Languages key={query} data={d}/><p>บัญชีเดียวอาจพบในหลายภาษา จึงไม่ควรนำยอดบัญชีแต่ละภาษามาบวกกัน</p></>}
- {i===2&&<><article><h2>Repository ต่อบัญชี</h2><h1>เฉลี่ย {(d.repos/d.owners).toFixed(2)} · มัธยฐาน {d.median}</h1><p>จาก {fmt(d.owners)} บัญชีที่ตรงเงื่อนไข รอผลวิเคราะห์ความสัมพันธ์จากทีม Data</p></article>{group}{limits}</>}
- {i===3&&<>{group}<article><h2>สัดส่วนจากผลกรอง</h2><div className="overflow-x-auto"><table><thead><tr><th>Repo ต่อบัญชี</th><th>บัญชี (%)</th><th>Repo (%)</th><th>Stars</th><th>Forks</th></tr></thead><tbody>{d.groups.map(g=><tr key={g.name}><td>{g.name}</td><td>{fmt(g.value)} ({pct(g.value,d.owners)})</td><td>{fmt(g.repos)} ({pct(g.repos,d.repos)})</td><td>{fmt(g.stars)}</td><td>{fmt(g.forks)}</td></tr>)}</tbody></table></div></article></>}
+ {i===2&&<><article><h2>Repository ต่อบัญชี</h2><h1>เฉลี่ย {(d.repos/d.owners).toFixed(2)} · มัธยฐาน {d.median}</h1><p>จาก {fmt(d.owners)} บัญชีที่ตรงเงื่อนไข</p></article>{analysis&&<ActivityReport data={d} analysis={analysis}/>}{group}{limits}</>}
+ {i===3&&<>{group}{analysis&&<Concentration analysis={analysis}/>}<article><h2>สัดส่วนจากผลกรอง</h2><div className="overflow-x-auto"><table><thead><tr><th>Repo ต่อบัญชี</th><th>บัญชี (%)</th><th>Repo (%)</th><th>Stars</th><th>Forks</th></tr></thead><tbody>{d.groups.map(g=><tr key={g.name}><td>{g.name}</td><td>{fmt(g.value)} ({pct(g.value,d.owners)})</td><td>{fmt(g.repos)} ({pct(g.repos,d.repos)})</td><td>{fmt(g.stars)}</td><td>{fmt(g.forks)}</td></tr>)}</tbody></table></div></article></>}
 
  </>}
- {i===4&&<article><h2>ผลการทำความสะอาดทั้งชุด</h2><table><tbody>{[["แถวดิบ",a.raw_shape[0]],["แถวที่นำออก",a.rows_removed_total],["Repository หลังทำความสะอาด",d.repos],["คีย์ Repository ซ้ำ",a.duplicate_repository_ids],["ไม่ระบุภาษา",a.missing_language_count],["วันที่ต้องตรวจสอบ",a.date_consistency_flagged_rows],["ติดธง IQR",a.numeric_iqr_flagged_rows]].map(([k,v])=><tr key={k}><td>{k}</td><td>{fmt(Number(v))}</td></tr>)}</tbody></table><p>คงค่าที่ผิดสังเกตและติดธงไว้ การติดธงเพียงอย่างเดียวไม่ได้บ่งชี้ว่าข้อมูลผิด</p></article>}
- {i===5&&<><article><h2>กลุ่ม 51+ มี Repository {pct(d.groups[4].repos,d.repos)} ของทั้งชุด</h2><p>กลุ่มนี้คิดเป็น {pct(d.groups[4].value,d.owners)} ของบัญชี จึงควรอ่านมัธยฐานคู่กับค่าเฉลี่ย</p><p>cleaned_data.csv · สถิติพรรณนา รอผล EDA</p></article><article><h2>ไม่ระบุภาษา {pct(d.missing,d.repos)}</h2><p>อันดับครอบคลุมเฉพาะรายการที่ทราบภาษา · cleaned_data.csv</p></article>{limits}</>}
- {i===6&&<><article><h2>2_Egypt_Developers_GitHub.csv</h2><p>{summary?"ใช้ผลรวมที่ตรวจสอบก่อนส่งออกและตรวจ SHA-256 ของไฟล์สรุป":"ตรวจ SHA-256 กับ meta/manifest.json และเทียบยอดกับ baseline_kpi.json"} · ยังไม่ทราบวันเก็บข้อมูลที่ยืนยันแล้ว</p><p>cleaned_data.csv มีหนึ่งแถวต่อ Repository กรองแถวก่อนนับบัญชีเจ้าของไม่ซ้ำและรวม Stars กับ Forks แยกกัน บัญชีอาจเป็นองค์กร</p><p>ความครบถ้วนของภาษา = จำนวน Repository ที่ทราบภาษา ÷ จำนวนหลังกรอง โดยแยก Unknown ออกจากอันดับ</p><p>กลุ่มบัญชีอิงจำนวน Repository ในชุดเต็มเสมอ ปีอ้างอิงวันที่สร้าง UTC ดาวเป็นยอด ณ เวลาที่สังเกต ไม่ใช่ดาวที่ได้รับในปีนั้น</p></article>{limits}</>}
- {i===7&&<article><h2>วิธีใช้งาน</h2><p>1. {summary?"เลือกภาษา ปีสร้าง และประเภทพร้อมกันได้ ส่วนกลุ่มบัญชีและสถานะเก็บถาวรใช้แยกทีละตัว แล้วกดกรองข้อมูล":"กดตัวกรองเพิ่มเติมเพื่อดูทุกเงื่อนไข เลือกภาษา ปีสร้าง ประเภท กลุ่มบัญชี สถานะเก็บถาวร หรือช่วงดาวรวมค่าขอบ แล้วกดกรองข้อมูล"}</p><p>2. สี่หน้าแรกใช้ตัวกรองร่วมกัน เลือกล้างทั้งหมดเพื่อคืนค่า หน้าอื่นอ้างอิงชุดเต็ม</p><p>3. ในหน้าภาษา ค้นหาและเรียงเฉพาะตาราง หรือเลือก Unknown ในแถบกรองเพื่อดูยอดที่ขาดภาษา</p><p>4. สลับกราฟกลุ่มระหว่างบัญชีกับคลังโค้ด Stars คือยอดติดดาว Forks คือยอดแยกสำเนา</p></article>}
- <footer>GitScope · Phase 2 · ใช้ภายในทีม<a onClick={navigate} href={"/methodology"+suffix}>ที่มาและวิธีคำนวณ</a></footer></main></section></div>
+ {i===4&&<article><h2>ผลการทำความสะอาดทั้งชุด</h2><table><tbody>{[["แถวดิบ",a.raw_shape[0]],["แถวที่นำออก",a.rows_removed_total],...(analysis?[["↳ ซ้ำทุกฟิลด์",analysis.removed[0]],["↳ คีย์ใช้ไม่ได้",analysis.removed[1]],["↳ คีย์ซ้ำส่วนเกิน",analysis.removed[2]]]:[]),["Repository หลังทำความสะอาด",d.repos],["คีย์ Repository ซ้ำ",a.duplicate_repository_ids],["ไม่ระบุภาษา",a.missing_language_count],["วันที่ต้องตรวจสอบ",a.date_consistency_flagged_rows],["ติดธง IQR",a.numeric_iqr_flagged_rows]].map(([k,v])=><tr key={k}><td>{k}</td><td>{fmt(Number(v))}</td></tr>)}</tbody></table><p>คงค่าที่ผิดสังเกตและติดธงไว้ การติดธงเพียงอย่างเดียวไม่ได้บ่งชี้ว่าข้อมูลผิด</p></article>}
+ {i===5&&analysis&&<Findings analysis={analysis}/>}
+ {i===5&&!analysis&&<><article><h2>กลุ่ม 51+ มี Repository {pct(d.groups[4].repos,d.repos)} ของทั้งชุด</h2><p>กลุ่มนี้คิดเป็น {pct(d.groups[4].value,d.owners)} ของบัญชี จึงควรอ่านมัธยฐานคู่กับค่าเฉลี่ย</p><p>cleaned_data.csv · สถิติพรรณนา ข้อมูลเบื้องต้น</p></article><article><h2>ไม่ระบุภาษา {pct(d.missing,d.repos)}</h2><p>อันดับครอบคลุมเฉพาะรายการที่ทราบภาษา · cleaned_data.csv</p></article>{limits}</>}
+ {i===6&&<><article><h2>2_Egypt_Developers_GitHub.csv</h2><p>{summary?"ใช้ผลรวมที่ตรวจสอบก่อนส่งออกและตรวจ SHA-256 ของไฟล์สรุป":"ตรวจ SHA-256 กับ meta/manifest.json และเทียบยอดกับ baseline_kpi.json"} · ยังไม่ทราบวันเก็บข้อมูลที่ยืนยันแล้ว</p><p>{analysis?"repository_filter_data.csv":"cleaned_data.csv"} มีหนึ่งแถวต่อ Repository กรองแถวก่อนนับบัญชีเจ้าของไม่ซ้ำและรวม Stars กับ Forks แยกกัน บัญชีอาจเป็นองค์กร</p><p>ความครบถ้วนของภาษา = จำนวน Repository ที่ทราบภาษา ÷ จำนวนหลังกรอง โดยแยก Unknown ออกจากอันดับ</p><p>กลุ่มบัญชีอิงจำนวน Repository ในชุดเต็มเสมอ ปีอ้างอิงวันที่สร้าง UTC ดาวเป็นยอด ณ เวลาที่สังเกต ไม่ใช่ดาวที่ได้รับในปีนั้น</p></article>{limits}</>}
+ {i===7&&<article><h2>วิธีใช้งาน</h2><p>1. {summary?"เลือกภาษา ปีสร้าง และประเภทพร้อมกันได้ ส่วนกลุ่มบัญชีและสถานะเก็บถาวรใช้แยกทีละตัว แล้วกดกรองข้อมูล":"กดตัวกรองเพิ่มเติมเพื่อดูทุกเงื่อนไข เลือกภาษา ปีสร้าง ประเภท กลุ่มบัญชี สถานะเก็บถาวร หรือช่วงดาวรวมค่าขอบ แล้วกดกรองข้อมูล"}</p><p>2. สี่หน้าแรกใช้ตัวกรองร่วมกัน เลือกล้างทั้งหมดเพื่อคืนค่า หน้าอื่นอ้างอิงชุดเต็ม</p><p>3. ในหน้าภาษา ค้นหาและเรียงเฉพาะตาราง หรือเลือก Unknown ในแถบกรองเพื่อดูยอดที่ขาดภาษา</p><p>4. สลับกราฟกลุ่มระหว่างบัญชีกับคลังโค้ด Stars คือยอดติดดาว Forks คือยอดแยกสำเนา</p>{analysis&&<><p>5. เลือกภาษาเพิ่มได้หลายรายการ ระบบรวมคลังที่ใช้ภาษาใดภาษาหนึ่ง แล้วจำกัดตามปีและเงื่อนไขอื่นร่วมกัน กด × เพื่อนำชื่อออกก่อนกดกรองอีกครั้ง</p><p>6. อ่าน What, So What และ Now What ใต้ข้อมูล ดูสิ่งที่พบ ความหมาย และข้อเสนอแนะ ป้ายข้อมูลทั้งชุดหมายถึงตัวกรองไม่มีผลต่อข้อค้นพบนั้น</p></>}</article>}
+ <footer>ภาพรวม GitHub · Phase {analysis?4:2} · ใช้ภายในทีม<a onClick={navigate} href={"/methodology"+suffix}>ที่มาและวิธีคำนวณ</a></footer></main></section></div>
 }

@@ -6,3 +6,4 @@ web_handoff/
 *.pdf
 .env*
 .deploy-check/
+website_data/

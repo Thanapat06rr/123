@@ -29,7 +29,7 @@ export default function Login({ready}:{ready:boolean}){
  const [show,reveal]=useState(false)
  return <main className="login">
   <div className="intro">
-   <div className="brand"><ChartNoAxesCombined/>GitScope</div>
+   <div className="brand"><ChartNoAxesCombined/>ภาพรวม GitHub</div>
    <div className="intro-copy">
     <div className="eyebrow">EGYPT · GITHUB ANALYTICS</div>
     <h1>สำรวจข้อมูล GitHub<br/><span>ในชุดข้อมูลอียิปต์</span></h1>
@@ -40,7 +40,7 @@ export default function Login({ready}:{ready:boolean}){
   </div>
   <div className="login-panel"><div className="login-box">
    <h2>เข้าสู่ระบบ</h2>
-   <p>ใช้บัญชีที่ได้รับเพื่อเข้าดูแดชบอร์ด GitScope</p>
+   <p>ใช้บัญชีที่ได้รับเพื่อเข้าดูแดชบอร์ด ภาพรวม GitHub</p>
    {ready?<form action={action}>
     <div><label htmlFor="username">ชื่อผู้ใช้</label>
      <div className="field"><UserRound/><input id="username" required name="username" placeholder="กรอกชื่อผู้ใช้" autoComplete="username" autoCapitalize="none"/></div>

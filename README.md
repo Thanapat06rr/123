@@ -1,3 +1,13 @@
+# GitScope · ข้อมูลภายใน Phase 4 และหลัก 3W
+
+เปิด http://localhost:3100/insights ใน Docker Desktop โดยใช้ docker compose up -d --build --wait ที่รากโปรเจกต์ หรือ http://localhost:3000/insights เมื่อรัน Next.js ในเครื่อง ต้องมี .env.local และโฟลเดอร์ website_data/ ที่มีโครงสร้างเดิม Docker ใช้ bind mount แบบอ่านอย่างเดียว อิมเมจไม่มีชุดข้อมูล Phase 4 และไม่ควรย้ายชุดนี้ไปไว้ใน public เมื่อเปลี่ยนชุดข้อมูลให้ restart เซิร์ฟเวอร์เพื่ออ่านไฟล์ใหม่
+
+โหมดภายในอ่านข้อมูลหลังตรวจ session และ manifest ใช้ shared/baseline_kpi.json ตรวจฐาน ตัวกรองคำนวณจาก internal_only/repository_filter_data.csv ฝั่งเซิร์ฟเวอร์ นับบัญชีไม่ซ้ำหลังกรองและคงกลุ่มบัญชีเดิม ข้อมูลสรุปทั้งชุดมาจาก shared/primary_insights.json และรายงาน Cell 10, 11, 14, 15 ข้อเสนอแนะและข้อจำกัดของ 3W เรียบเรียงเป็นภาษาไทยสำหรับเว็บ
+
+ใช้ node verify-handoff.mjs ตรวจ backend แล้ว node check-handoff.mjs ตรวจ Docker ใน Edge ผลอยู่ใน web_handoff/internal/ ซึ่งละเว้นจาก Git รายงานชุดนี้ใช้ภายในเท่านั้น โหมดสรุปบน Vercel ยังคงใช้ข้อมูลเวอร์ชันเดิม
+
+## เอกสารอ้างอิงระบบเดิม
+
 # GitScope · Phase 2 Cleaning · 1.0.0-cleaned
 
 เปิด http://localhost:3000 ภายในเครื่อง ถ้าพอร์ตว่างใช้ npm run dev หรือ npm run build แล้ว npm start ติดตั้งใหม่ด้วย npm ci ใช้ Node 26 ในการทดสอบ

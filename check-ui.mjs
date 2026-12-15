@@ -30,11 +30,11 @@ try{
    assert.deepEqual(values.slice(0,5),['repository_count','owner_account_count','total_stars','total_forks','unique_known_languages'].map(k=>c.expected[k].toLocaleString('en-US')))
    assert.equal(values[5],c.expected.known_language_pct.toFixed(2)+'%')
   }else await page.waitForSelector('text=ไม่พบข้อมูลตามเงื่อนไข')
-  if(c.case_id==="F01")await page.screenshot({path:"web_handoff/phase2_overview.png",fullPage:true})
+  if(c.case_id==="F01"&&!fs.existsSync("website_data"))await page.screenshot({path:"web_handoff/phase2_overview.png",fullPage:true})
   console.log(c.case_id)
  }
  await page.goto(url)
- await page.selectOption('[name=language]','JavaScript')
+ await page.selectOption('select[name=language], select[aria-label=ภาษา]','JavaScript')
  await page.click('button[type=submit]')
  await page.waitForSelector('.stats >> text=25,129')
  await page.click('text=ล้างทั้งหมด')
