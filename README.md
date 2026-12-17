@@ -1,14 +1,30 @@
-# GitScope · ข้อมูลภายใน Phase 4 และหลัก 3W
+# ภาพรวม GitHub
+
+## โครงสร้างโปรเจกต์
+
+| ตำแหน่ง | ใช้สำหรับ |
+| --- | --- |
+| `app/` | หน้าเว็บ ระบบเข้าสู่ระบบ การประมวลผล และข้อมูลสรุปสำหรับ Vercel |
+| `public/` | ไฟล์ที่เบราว์เซอร์เข้าถึงได้โดยตรง เช่น ไอคอนภาษา |
+| `scripts/` | สคริปต์ตรวจข้อมูล ทดสอบหน้าเว็บ และสร้างข้อมูลสรุป |
+| `docs/competition59_rules.pdf` | เอกสารกติกาการแข่งขัน |
+| `phase1_profiling/` และ `phase2_cleaning/` | ข้อมูลต้นทางในเครื่อง |
+| `website_data/` | ข้อมูล Phase 4 สำหรับใช้งานภายใน |
+| `web_handoff/` | รายงาน ผลทดสอบ และภาพหน้าจอ โดยผลภายในอยู่ใน `internal/` |
+
+รันคำสั่ง npm จากโฟลเดอร์ที่มี `package.json` ใช้ `npm run dev` เพื่อพัฒนาเว็บ และ `npm run typecheck` เพื่อตรวจ TypeScript
+
+## ข้อมูลภายใน Phase 4
 
 เปิด http://localhost:3100/insights ใน Docker Desktop โดยใช้ docker compose up -d --build --wait ที่รากโปรเจกต์ หรือ http://localhost:3000/insights เมื่อรัน Next.js ในเครื่อง ต้องมี .env.local และโฟลเดอร์ website_data/ ที่มีโครงสร้างเดิม Docker ใช้ bind mount แบบอ่านอย่างเดียว อิมเมจไม่มีชุดข้อมูล Phase 4 และไม่ควรย้ายชุดนี้ไปไว้ใน public เมื่อเปลี่ยนชุดข้อมูลให้ restart เซิร์ฟเวอร์เพื่ออ่านไฟล์ใหม่
 
 โหมดภายในอ่านข้อมูลหลังตรวจ session และ manifest ใช้ shared/baseline_kpi.json ตรวจฐาน ตัวกรองคำนวณจาก internal_only/repository_filter_data.csv ฝั่งเซิร์ฟเวอร์ นับบัญชีไม่ซ้ำหลังกรองและคงกลุ่มบัญชีเดิม ข้อมูลสรุปทั้งชุดมาจาก shared/primary_insights.json และรายงาน Cell 10, 11, 14, 15 ข้อเสนอแนะและข้อจำกัดของ 3W เรียบเรียงเป็นภาษาไทยสำหรับเว็บ
 
-ใช้ node verify-handoff.mjs ตรวจ backend แล้ว node check-handoff.mjs ตรวจ Docker ใน Edge ผลอยู่ใน web_handoff/internal/ ซึ่งละเว้นจาก Git รายงานชุดนี้ใช้ภายในเท่านั้น โหมดสรุปบน Vercel ยังคงใช้ข้อมูลเวอร์ชันเดิม
+ใช้ npm run verify:phase4 ตรวจ backend แล้ว npm run test:docker ตรวจ Docker ใน Edge ผลอยู่ใน web_handoff/internal/ ซึ่งละเว้นจาก Git รายงานชุดนี้ใช้ภายในเท่านั้น โหมดสรุปบน Vercel ยังคงใช้ข้อมูลเวอร์ชันเดิม
 
 ## เอกสารอ้างอิงระบบเดิม
 
-# GitScope · Phase 2 Cleaning · 1.0.0-cleaned
+### Phase 2 Cleaning · 1.0.0-cleaned
 
 เปิด http://localhost:3000 ภายในเครื่อง ถ้าพอร์ตว่างใช้ npm run dev หรือ npm run build แล้ว npm start ติดตั้งใหม่ด้วย npm ci ใช้ Node 26 ในการทดสอบ
 
@@ -16,9 +32,9 @@
 
 ตรวจ SHA-256 รายไฟล์ตาม meta/manifest.json เมื่อเริ่มอ่าน แล้วโหลดคอลัมน์ที่จำเป็นไว้ในหน่วยความจำฝั่งเซิร์ฟเวอร์ เมื่อเปลี่ยนเวอร์ชันให้ตรวจสัญญาและรีสตาร์ต กรองก่อนรวมและคำนวณบัญชีไม่ซ้ำใหม่ทุกครั้ง ยึดกลุ่มบัญชีเดิมของชุดเต็ม
 
-- node verify.mjs เทียบ F01–F06 รายงานใน web_handoff/phase2_validation.json
+- npm run verify:phase2 เทียบ F01–F06 รายงานใน web_handoff/phase2_validation.json
 - npm run typecheck และ npm run build ตรวจ TypeScript และ build
-- node check-ui.mjs เมื่อเซิร์ฟเวอร์ทำงาน ใช้ Edge เทียบการ์ดทั้งหกกรณี ทดสอบส่งฟอร์ม ล้างตัวกรอง ตรวจหน้าล้นที่ 375px ทั้ง 8 หน้า และบันทึก web_handoff/phase2_overview.png
+- npm run test:ui เมื่อเซิร์ฟเวอร์ทำงาน ใช้ Edge เทียบการ์ดทั้งหกกรณี ทดสอบส่งฟอร์ม ล้างตัวกรอง ตรวจหน้าล้นที่ 375px ทั้ง 8 หน้า และบันทึก web_handoff/phase2_overview.png
 
 ผ่านการทดสอบข้างต้น ยังรอ EDA, dashboard_data.json, insights.json และผลตรวจขั้นสุดท้าย ไม่มีข้อมูล Followers หรือ Location
 
@@ -26,7 +42,7 @@
 
 เมื่อ VERCEL=1 หรือ DASHBOARD_MODE=summary หรือไม่มีโฟลเดอร์ phase2_cleaning ตอน build ระบบใช้ app/summary.json ที่นำเข้าฝั่งเซิร์ฟเวอร์ ตรวจ SHA-256 ของ payload ก่อนอ่าน กรองภาษา ปีสร้าง และประเภทร่วมกันได้ ส่วนกลุ่มบัญชีและสถานะเก็บถาวรใช้ทีละตัว ไม่มีตัวกรองช่วงดาว หากเปิดลิงก์ที่ไม่มีผลสรุป ระบบแจ้งให้ล้างเงื่อนไข ไม่แสดงยอดชุดเต็มแทน
 
-สร้างผลสรุปใหม่จากเครื่องที่มีชุดข้อมูลครบด้วย node verify.mjs แล้ว node export-dashboard.mjs ตรวจความเป็นส่วนตัวและการอนุมัติก่อนเผยแพร่ รวมไฟล์ app/summary.json ในชุด build เมื่ออนุมัติแล้วเท่านั้น ห้ามเพิ่ม phase2_cleaning ลง Git หรือ public ไฟล์ .vercelignore กันไฟล์ต้นทางจากการส่งด้วย CLI
+สร้างผลสรุปใหม่จากเครื่องที่มีชุดข้อมูลครบด้วย npm run verify:phase2 แล้ว npm run export:dashboard ตรวจความเป็นส่วนตัวและการอนุมัติก่อนเผยแพร่ รวมไฟล์ app/summary.json ในชุด build เมื่ออนุมัติแล้วเท่านั้น ห้ามเพิ่ม phase2_cleaning ลง Git หรือ public ไฟล์ .vercelignore กันไฟล์ต้นทางจากการส่งด้วย CLI
 
 เมื่อมีไฟล์ต้นทางในเครื่องและไม่ได้เลือกโหมดสรุป ระบบจะตรวจ manifest และใช้ตัวกรองเต็มรูปแบบตามเดิม หากตรวจไม่ผ่านจะรายงานปัญหาโดยไม่สลับโหมด
 

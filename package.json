@@ -1,1 +1,37 @@
-{"name":"dodo","private":true,"scripts":{"dev":"next dev --webpack -H localhost","build":"next build --webpack","start":"next start -H localhost","typecheck":"tsc --noEmit"},"dependencies":{"@fontsource/inter":"^5.3.2","@fontsource/noto-sans-thai":"^5.3.1","@radix-ui/react-slot":"^1.5.3","@tailwindcss/postcss":"^4.3.5","@types/node":"^26.6.12","@types/papaparse":"^5.5.3","@types/react":"^19.3.3","@types/react-dom":"^19.3.0","class-variance-authority":"^0.7.1","lucide-react":"^1.91.0","next":"^16.5.1","papaparse":"^5.7.1","pdf-parse":"^2.4.5","playwright-core":"^1.66.0","react":"^19.3.1","react-dom":"^19.3.1","recharts":"^3.11.3","tailwindcss":"^4.3.5","typescript":"^7.0.2","zod":"^4.6.7"}}
+{
+  "name": "dodo",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack -H localhost",
+    "build": "next build --webpack",
+    "start": "next start -H localhost",
+    "typecheck": "tsc --noEmit",
+    "verify:phase2": "node scripts/verify.mjs",
+    "verify:phase4": "node scripts/verify-handoff.mjs",
+    "test:ui": "node scripts/check-ui.mjs",
+    "test:docker": "node scripts/check-handoff.mjs",
+    "export:dashboard": "node scripts/export-dashboard.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/noto-sans-thai": "^5.3.1",
+    "@radix-ui/react-slot": "^1.5.3",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/papaparse": "^5.5.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "class-variance-authority": "^0.7.1",
+    "lucide-react": "^1.91.0",
+    "next": "^16.5.1",
+    "papaparse": "^5.7.1",
+    "pdf-parse": "^2.4.5",
+    "playwright-core": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,5 +1,5 @@
 import {gzipSync} from "node:zlib"
-import {loadData,languageBreakdowns} from "./app/clean.ts"
+import {loadData,languageBreakdowns} from "../app/clean.ts"
 import {writeFileSync} from "node:fs"
 import {createHash} from "node:crypto"
 import assert from "node:assert/strict"

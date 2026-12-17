@@ -1,4 +1,4 @@
-import {internalData,metrics} from "./app/clean.ts"
+import {internalData,metrics} from "../app/clean.ts"
 import fs from "node:fs"
 import assert from "node:assert/strict"
 const read=p=>JSON.parse(fs.readFileSync("website_data/"+p))
